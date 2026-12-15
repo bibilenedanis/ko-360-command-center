@@ -1,20 +1,23 @@
 import { Link } from "@tanstack/react-router";
+import { useRouteContext } from "@tanstack/react-router";
 import { Icon } from "@/components/icon";
 import { cn } from "@/lib/utils";
+import { ROLE_LABELS } from "@/lib/auth/roles";
 
 const primaryNav = [
   { to: "/", label: "Kontrol Merkezi", icon: "dashboard" },
   { to: "/students", label: "Öğrenciler", icon: "group" },
   { to: "/schedule", label: "Takvim", icon: "event_note" },
-  { to: "/resources", label: "Kaynaklar", icon: "menu_book" },
 ] as const;
 
 const bottomNav = [
-  { to: "/", label: "Ayarlar", icon: "settings" },
-  { to: "/", label: "Yardım", icon: "help" },
+  { to: "/ayarlar", label: "Ayarlar", icon: "settings" },
+  { to: "/yardim", label: "Yardım", icon: "help" },
 ] as const;
 
 export function Sidebar() {
+  const { sessionUser } = useRouteContext({ from: "__root__" });
+
   return (
     <aside className="hidden md:flex flex-col fixed left-0 top-0 h-screen w-64 bg-surface-lowest border-r border-outline-variant z-40">
       <div className="px-6 py-6">
@@ -42,15 +45,24 @@ export function Sidebar() {
 
       <div className="px-3 pb-6 space-y-1">
         {bottomNav.map((item) => (
-          <button
+          <Link
             key={item.label}
-            type="button"
+            to={item.to}
             className="w-full flex items-center gap-3 px-3 py-2 rounded text-secondary hover:bg-surface-high transition-colors"
           >
             <Icon name={item.icon} className="text-[20px]" />
             <span className="text-xs font-mono font-semibold uppercase">{item.label}</span>
-          </button>
+          </Link>
         ))}
+
+        {sessionUser?.signedIn && (
+          <div className="mt-4 pt-4 border-t border-outline-variant">
+            <p className="text-xs font-medium text-foreground">{sessionUser.name}</p>
+            <p className="text-[10px] font-mono uppercase tracking-widest text-secondary">
+              {sessionUser.role ? ROLE_LABELS[sessionUser.role] : "Rol atanmamış"}
+            </p>
+          </div>
+        )}
       </div>
     </aside>
   );

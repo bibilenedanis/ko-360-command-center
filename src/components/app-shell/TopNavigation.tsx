@@ -1,11 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { Icon } from "@/components/icon";
+import { UserButton } from "@clerk/tanstack-react-start";
 
 const topNav = [
   { to: "/", label: "Kontrol Merkezi" },
   { to: "/students", label: "Öğrenciler" },
   { to: "/schedule", label: "Takvim" },
-  { to: "/resources", label: "Kaynaklar" },
 ] as const;
 
 export function TopNavigation() {
@@ -36,9 +36,7 @@ export function TopNavigation() {
           >
             <Icon name="calendar_today" className="text-[22px]" />
           </button>
-          <div className="w-9 h-9 rounded-full bg-surface-high border border-outline-variant overflow-hidden flex items-center justify-center text-secondary">
-            <Icon name="person" className="text-[22px]" />
-          </div>
+          <UserButton />
         </div>
       </div>
     </header>

@@ -6,9 +6,14 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  redirect,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
+import { ClerkProvider } from "@clerk/tanstack-react-start";
+import { trTR } from "@clerk/localizations";
+import { getSessionUser } from "@/lib/auth/session";
+import type { SessionUser } from "@/lib/auth/session";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -18,16 +23,16 @@ function NotFoundComponent() {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
+        <h2 className="mt-4 text-xl font-semibold text-foreground">Sayfa bulunamadı</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
+          Aradığınız sayfa mevcut değil veya taşınmış olabilir.
         </p>
         <div className="mt-6">
           <Link
             to="/"
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Go home
+            Ana sayfaya git
           </Link>
         </div>
       </div>
@@ -46,10 +51,10 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
+          Bu sayfa yüklenemedi
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          Sunucuda bir hata oluştu. Sayfayı yenilemeyi deneyin veya ana sayfaya dönün.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -59,13 +64,13 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Try again
+            Tekrar dene
           </button>
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
-            Go home
+            Ana sayfaya git
           </a>
         </div>
       </div>
@@ -73,13 +78,16 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   );
 }
 
-export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+export const Route = createRootRouteWithContext<{
+  queryClient: QueryClient;
+  sessionUser?: SessionUser;
+}>()({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Koç360 — Coach Dashboard" },
-      { name: "description", content: "Koç360 daily coaching command center." },
+      { title: "Koç360 — Koç Paneli" },
+      { name: "description", content: "Koç360 günlük koçluk komut merkezi." },
       { name: "author", content: "Koç360" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -99,6 +107,32 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
     ],
   }),
+  beforeLoad: async ({ location }) => {
+    const path = location.pathname;
+
+    const publicPaths = ["/sign-in", "/yetkisiz"];
+    const isPublic = publicPaths.some((p) => path.startsWith(p));
+
+    if (isPublic) {
+      return {};
+    }
+
+    const sessionUser = await getSessionUser();
+
+    if (!sessionUser.signedIn) {
+      throw redirect({ to: "/sign-in/$", params: { _splat: "" } });
+    }
+
+    if (sessionUser.role !== "admin" && sessionUser.role !== "coach") {
+      throw redirect({ to: "/yetkisiz" });
+    }
+
+    if (path.startsWith("/notion-") && sessionUser.role !== "admin") {
+      throw redirect({ to: "/yetkisiz" });
+    }
+
+    return { sessionUser };
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -107,12 +141,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="tr">
       <head>
         <HeadContent />
       </head>
       <body>
-        {children}
+        <ClerkProvider localization={trTR} afterSignOutUrl="/sign-in">
+          {children}
+        </ClerkProvider>
         <Toaster />
         <Scripts />
       </body>
@@ -125,7 +161,6 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
     </QueryClientProvider>
   );
