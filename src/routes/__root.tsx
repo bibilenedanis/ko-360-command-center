@@ -111,7 +111,7 @@ export const Route = createRootRouteWithContext<{
   beforeLoad: async ({ location }): Promise<{ sessionUser?: SessionUser }> => {
     const path = location.pathname;
 
-    const publicPaths = ["/sign-in", "/yetkisiz"];
+    const publicPaths = ["/sign-in", "/sign-up", "/yetkisiz"];
     const isPublic = publicPaths.some((p) => path.startsWith(p));
 
     if (isPublic) {
@@ -132,6 +132,10 @@ export const Route = createRootRouteWithContext<{
       throw redirect({ to: "/yetkisiz" });
     }
 
+    if (path.startsWith("/yonetim") && sessionUser.role !== "admin") {
+      throw redirect({ to: "/yetkisiz" });
+    }
+
     return { sessionUser };
   },
   shellComponent: RootShell,
@@ -147,7 +151,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        <ClerkProvider localization={trTR} afterSignOutUrl="/sign-in">
+        <ClerkProvider localization={trTR} afterSignOutUrl="/sign-in" signInUrl="/sign-in" signUpUrl="/sign-up">
           {children}
         </ClerkProvider>
         <Toaster />

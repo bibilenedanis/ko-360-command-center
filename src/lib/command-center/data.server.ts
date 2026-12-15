@@ -9,6 +9,8 @@ import {
 import { fetchStudents, fetchTasks, fetchAIRecommendations, type RawNotionPage } from "@/lib/notion/queries.server";
 import { buildDailyBrief, extractCheckbox, extractFormulaString, extractSelect, extractStatus, transformStudentToAttention, transformTaskToPriority } from "@/lib/notion/transformers";
 import { isNotionConfigured } from "@/lib/notion/client.server";
+import { getCurrentUser } from "@/lib/auth/session.server";
+import { filterStudentsForUser, filterRelatedToStudents } from "@/lib/auth/scope";
 
 export interface CommandCenterData {
   dailyBrief: DailyBrief;
@@ -20,7 +22,7 @@ export interface CommandCenterData {
 }
 
 function isTodayPriority(page: RawNotionPage): boolean {
-  return extractCheckbox(page.properties,"Due Today") || extractCheckbox(page.properties,"Is Overdue");
+  return extractCheckbox(page.properties, "Due Today") || extractCheckbox(page.properties, "Is Overdue");
 }
 function needsAttention(page: RawNotionPage): boolean {
   const status = extractFormulaString(page.properties, "Attention Status");
@@ -40,22 +42,48 @@ function attentionRank(page: RawNotionPage): number {
 }
 
 export async function getCommandCenterData(): Promise<CommandCenterData> {
+  const user = await getCurrentUser();
+  const isAdmin = user.signedIn && user.role === "admin";
+
   if (!isNotionConfigured()) return fallbackData("NOTION_TOKEN missing");
 
-  const [studentsResult,tasksResult,aiResult]=await Promise.all([fetchStudents(),fetchTasks(),fetchAIRecommendations()]);
+  const [studentsResult, tasksResult, aiResult] = await Promise.all([
+    fetchStudents(),
+    fetchTasks(),
+    fetchAIRecommendations(),
+  ]);
+
   if (!studentsResult.ok || !tasksResult.ok || !aiResult.ok) {
-    const failures=[studentsResult,tasksResult,aiResult].filter(r=>!r.ok).map(r=>!r.ok ? r.message : "");
+    const failures = [studentsResult, tasksResult, aiResult]
+      .filter((r) => !r.ok)
+      .map((r) => (!r.ok ? r.message : ""));
     return fallbackData(failures.join(" | "));
   }
 
-  const attentionPages=studentsResult.data
+  let studentPages = studentsResult.data;
+
+  if (!isAdmin) {
+    studentPages = filterStudentsForUser(studentsResult.data, user);
+  }
+
+  const studentIds = new Set(studentPages.map((p) => p.id));
+
+  const attentionPages = studentPages
     .filter(needsAttention)
     .sort((a, b) => attentionRank(a) - attentionRank(b));
-  const priorityPages=tasksResult.data.filter(isTodayPriority);
+
+  const priorityPages = isAdmin
+    ? tasksResult.data.filter(isTodayPriority)
+    : filterRelatedToStudents(tasksResult.data, studentIds).filter(isTodayPriority);
+
+  const aiPages = isAdmin
+    ? aiResult.data
+    : filterRelatedToStudents(aiResult.data, studentIds);
+
   return {
-    dailyBrief: buildDailyBrief(aiResult.data,studentsResult.data,tasksResult.data),
+    dailyBrief: buildDailyBrief(aiPages, studentPages, isAdmin ? tasksResult.data : filterRelatedToStudents(tasksResult.data, studentIds)),
     todaysPriorities: priorityPages.map(transformTaskToPriority),
-    attentionItems: attentionPages.slice(0,6).map(transformStudentToAttention),
+    attentionItems: attentionPages.slice(0, 6).map(transformStudentToAttention),
     flaggedStudentsCount: attentionPages.length,
     quickActions: mockQuickActions,
     source: "notion",
@@ -64,5 +92,12 @@ export async function getCommandCenterData(): Promise<CommandCenterData> {
 
 function fallbackData(reason: string): CommandCenterData {
   console.warn(`Notion unavailable — using mock fallback (${reason})`);
-  return { dailyBrief: mockDailyBrief, todaysPriorities: mockTodaysPriorities, attentionItems: mockAttentionItems, flaggedStudentsCount: mockFlaggedStudentsCount, quickActions: mockQuickActions, source: "fallback" };
+  return {
+    dailyBrief: mockDailyBrief,
+    todaysPriorities: mockTodaysPriorities,
+    attentionItems: mockAttentionItems,
+    flaggedStudentsCount: mockFlaggedStudentsCount,
+    quickActions: mockQuickActions,
+    source: "fallback",
+  };
 }
