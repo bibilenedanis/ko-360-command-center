@@ -223,3 +223,26 @@ export function formatMonthYearTR(iso: string): string {
     return "";
   }
 }
+
+const ENUM_EXTRA: Record<string, string> = {
+  // Goal Type
+  Academic: "Akademik", Exam: "Sınav", "Study Habit": "Çalışma alışkanlığı", Attendance: "Devam",
+  "Personal Development": "Kişisel gelişim", Other: "Diğer",
+  // Task Type
+  Coaching: "Koçluk", "Follow-up": "Takip", Assessment: "Değerlendirme", Planning: "Planlama",
+  Reporting: "Raporlama", Administrative: "İdari", "Parent Communication": "Veli iletişimi",
+  // Assessment Type
+  Diagnostic: "Tanılama", "Mock Exam": "Deneme sınavı", "Practice Test": "Alıştırma testi",
+  // Risk / misc
+  Critical: "Kritik", Planned: "Planlandı", Accepted: "Kabul edildi", Rejected: "Reddedildi",
+  "Needs Changes": "Değişiklik gerekli",
+};
+
+/** Notion'dan gelen İngilizce seçenek değerlerini (durum, tür, risk) ekranda Türkçe gösterir. */
+export function localizeEnum(value: string | null | undefined): string {
+  if (!value) return "";
+  const session = localizeSessionType(value);
+  if (session && session !== value) return session;
+  if (ENUM_EXTRA[value]) return ENUM_EXTRA[value];
+  return localizeStatus(value) || value;
+}

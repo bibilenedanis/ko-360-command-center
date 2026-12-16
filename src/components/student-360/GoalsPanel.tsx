@@ -1,7 +1,7 @@
 import { GoalStatusSelect } from "./actions";
 import type { StudentProfileRecord } from "@/lib/students/profile.server";
 import { PanelHeader } from "./PanelHeader";
-import { localizeStatus } from "@/lib/ui/labels";
+import { localizeStatus, localizeEnum } from "@/lib/ui/labels";
 
 interface GoalsPanelProps {
   items: StudentProfileRecord[];
@@ -24,7 +24,7 @@ export function GoalsPanel({ items }: GoalsPanelProps) {
               </div>
               {(item.detail || item.date) && (
                 <p className="mt-1.5 text-xs text-on-surface-variant">
-                  {[item.detail, item.date].filter(Boolean).join("  •  ")}
+                  {[localizeEnum(item.detail), item.date].filter(Boolean).join("  •  ")}
                 </p>
               )}
             </div>

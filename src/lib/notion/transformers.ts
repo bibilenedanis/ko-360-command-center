@@ -1,5 +1,11 @@
 import type { AttentionItem, DailyBrief, PriorityItem, PriorityCategory, AttentionStatus, StudentLevel } from "@/types/koc360";
 import type { RawNotionPage } from "./queries.server";
+import { localizeStatus, formatShortDateTR } from "@/lib/ui/labels";
+
+const TASK_TYPE_TR: Record<string, string> = {
+  Coaching: "Koçluk", "Follow-up": "Takip", Assessment: "Değerlendirme", Planning: "Planlama",
+  Reporting: "Raporlama", Administrative: "İdari", "Parent Communication": "Veli iletişimi", Other: "Diğer",
+};
 
 type AnyProperty = { type?: string; [key: string]: any };
 function prop(properties: Record<string, unknown>, name: string): AnyProperty | undefined {
@@ -45,7 +51,7 @@ export function transformTaskToPriority(page: RawNotionPage): PriorityItem {
   const taskType=extractSelect(p,"Task Type");
   const due=extractDate(p,"Due Date");
   const status=extractSelect(p,"Status") ?? extractStatus(p,"Status");
-  const parts=[taskType,status,due ? `Due ${due.slice(0,10)}` : null].filter(Boolean);
+  const parts=[taskType ? (TASK_TYPE_TR[taskType] ?? taskType) : null, status ? localizeStatus(status) : null, due ? `Son tarih ${formatShortDateTR(due.slice(0,10))}` : null].filter(Boolean);
   const studentId=extractRelationIds(p,"Student")[0];
   return { id: page.id, category: priorityCategory(priority, taskType), title, description: parts.join(" • "), studentId };
 }

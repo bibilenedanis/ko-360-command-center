@@ -1,6 +1,6 @@
 import { Icon } from "@/components/icon";
 import { cn } from "@/lib/utils";
-import { localizeSignalText } from "@/lib/ui/labels";
+import { localizeSignalText, localizeEnum } from "@/lib/ui/labels";
 
 type AttentionStatus = "Critical" | "Attention" | "On Track" | string | null;
 
@@ -171,7 +171,7 @@ export function StudentBrief({
             </p>
             {topAI?.detail && (
               <p className="mt-2 text-[11px] font-mono uppercase tracking-wider text-on-surface-variant">
-                Risk: {topAI.detail}
+                Risk: {localizeEnum(topAI.detail)}
               </p>
             )}
           </div>

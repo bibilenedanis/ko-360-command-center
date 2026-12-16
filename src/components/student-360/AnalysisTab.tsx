@@ -1,6 +1,6 @@
 import type { StudentProfileRecord } from "@/lib/students/profile.server";
 import { PanelHeader } from "./PanelHeader";
-import { formatDateTR } from "@/lib/ui/labels";
+import { formatDateTR, localizeEnum } from "@/lib/ui/labels";
 import { cn } from "@/lib/utils";
 
 interface AnalysisTabProps {
@@ -106,7 +106,7 @@ export function AnalysisTab({ assessments }: AnalysisTabProps) {
                   </div>
                   {item.status && (
                     <span className="shrink-0 border border-outline-variant bg-surface-high px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-on-surface">
-                      {item.status}
+                      {localizeEnum(item.status)}
                     </span>
                   )}
                 </div>

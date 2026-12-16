@@ -1,6 +1,6 @@
 import type { StudentProfileData, StudentProfileRecord } from "@/lib/students/profile.server";
 import { PanelHeader } from "./PanelHeader";
-import { formatDateTR, formatMonthYearTR } from "@/lib/ui/labels";
+import { formatDateTR, formatMonthYearTR, localizeEnum } from "@/lib/ui/labels";
 import { cn } from "@/lib/utils";
 import { Icon } from "@/components/icon";
 import { Link } from "@tanstack/react-router";
@@ -220,7 +220,7 @@ export function HistoryTab({ data }: HistoryTabProps) {
                   </p>
                   {(item.detail || item.status) && (
                     <p className="mt-0.5 text-[11px] text-on-surface-variant">
-                      {[item.detail, item.status].filter(Boolean).join("  •  ")}
+                      {[localizeEnum(item.detail), localizeEnum(item.status)].filter(Boolean).join("  •  ")}
                     </p>
                   )}
                 </div>
