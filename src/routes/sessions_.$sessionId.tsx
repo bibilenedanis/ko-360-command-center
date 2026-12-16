@@ -92,6 +92,11 @@ type SessionLoaderData =
 function SessionWorkspacePage() {
   const result = Route.useLoaderData() as SessionLoaderData;
 
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [currentBrief, setCurrentBrief] = useState<SessionBriefRecord | null>(
+    (result as any).latestBrief ?? null,
+  );
+
   if (!result.ok) {
     return (
       <AppShell>
@@ -100,11 +105,9 @@ function SessionWorkspacePage() {
     );
   }
 
-  const { session, profile, context } = result.data;
+  const { session, profile, context } = (result as any).data as { session: any; profile: any; context: any };
   const { student, summary } = profile;
 
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [currentBrief, setCurrentBrief] = useState<SessionBriefRecord | null>(result.latestBrief);
 
   const handleGenerateBrief = async () => {
     setIsGenerating(true);

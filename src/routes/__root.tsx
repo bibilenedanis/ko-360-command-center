@@ -111,7 +111,7 @@ export const Route = createRootRouteWithContext<{
   beforeLoad: async ({ location }): Promise<{ sessionUser?: SessionUser }> => {
     const path = location.pathname;
 
-    const publicPaths = ["/sign-in", "/sign-up", "/yetkisiz"];
+    const publicPaths = ["/sign-in", "/sign-up", "/yetkisiz", "/veli/"];
     const isPublic = publicPaths.some((p) => path.startsWith(p));
 
     if (isPublic) {

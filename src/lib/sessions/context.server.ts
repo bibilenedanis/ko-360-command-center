@@ -140,10 +140,10 @@ function buildGoals(
     const goal: SessionContextGoal = {
       id: g.id,
       title: g.title,
-      type: g.type,
+      type: (g as any).type,
       status: g.status,
       targetDate: g.date,
-      progressPercent: g.progress,
+      progressPercent: g.progress ?? null,
     };
 
     if (isTaskDone(g.status)) {
@@ -171,7 +171,7 @@ function buildSprint(
     status: activeSprint.status,
     focus: activeSprint.detail,
     endDate: activeSprint.date,
-    progressPercent: activeSprint.progress,
+    progressPercent: activeSprint.progress ?? null,
   };
 }
 
@@ -186,7 +186,7 @@ function buildTasks(
     const task: SessionContextTask = {
       id: t.id,
       title: t.title,
-      type: t.type,
+      type: (t as any).type,
       status: t.status,
       dueDate: t.date,
       isOverdue: !isTaskDone(t.status) && isPast(t.date),
@@ -219,10 +219,10 @@ function buildAssessment(
   return {
     id: a.id,
     title: a.title,
-    type: a.type,
+    type: (a as any).type,
     date: a.date,
-    score: a.score,
-    result: a.result,
+    score: (a as any).score,
+    result: (a as any).result,
   };
 }
 
@@ -239,7 +239,7 @@ function buildRecommendations(
       title: r.title,
       risk: r.detail,
       reviewStatus: r.status,
-      generatedAt: r.generatedAt,
+      generatedAt: (r as any).generatedAt,
     };
 
     if (isPendingReview(r.status) || isHighRisk(r.detail)) {

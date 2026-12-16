@@ -14,17 +14,20 @@ import { Route as AyarlarRouteImport } from './routes/ayarlar'
 import { Route as NotionDebugRouteImport } from './routes/notion-debug'
 import { Route as NotionHealthRouteImport } from './routes/notion-health'
 import { Route as NotionSchemaRouteImport } from './routes/notion-schema'
+import { Route as RaporlarRouteImport } from './routes/raporlar'
 import { Route as ReportWorkspaceRouteImport } from './routes/report-workspace'
 import { Route as ScheduleRouteImport } from './routes/schedule'
 import { Route as StudentsRouteImport } from './routes/students'
 import { Route as YardimRouteImport } from './routes/yardim'
 import { Route as YetkisizRouteImport } from './routes/yetkisiz'
 import { Route as YonetimRouteImport } from './routes/yonetim'
+import { Route as RaporlarReportIdRouteImport } from './routes/raporlar_.$reportId'
 import { Route as SessionsSessionIdRouteImport } from './routes/sessions_.$sessionId'
 import { Route as SignInSplatRouteImport } from './routes/sign-in.$'
 import { Route as SignUpSplatRouteImport } from './routes/sign-up.$'
 import { Route as StudentsStudentIdRouteImport } from './routes/students_.$studentId'
 import { Route as StudentsYeniRouteImport } from './routes/students_.yeni'
+import { Route as VeliRaporReportIdRouteImport } from './routes/veli.rapor.$reportId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -49,6 +52,11 @@ const NotionHealthRoute = NotionHealthRouteImport.update({
 const NotionSchemaRoute = NotionSchemaRouteImport.update({
   id: '/notion-schema',
   path: '/notion-schema',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RaporlarRoute = RaporlarRouteImport.update({
+  id: '/raporlar',
+  path: '/raporlar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReportWorkspaceRoute = ReportWorkspaceRouteImport.update({
@@ -81,6 +89,11 @@ const YonetimRoute = YonetimRouteImport.update({
   path: '/yonetim',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RaporlarReportIdRoute = RaporlarReportIdRouteImport.update({
+  id: '/raporlar_/$reportId',
+  path: '/raporlar/$reportId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SessionsSessionIdRoute = SessionsSessionIdRouteImport.update({
   id: '/sessions_/$sessionId',
   path: '/sessions/$sessionId',
@@ -106,6 +119,11 @@ const StudentsYeniRoute = StudentsYeniRouteImport.update({
   path: '/students/yeni',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VeliRaporReportIdRoute = VeliRaporReportIdRouteImport.update({
+  id: '/veli/rapor/$reportId',
+  path: '/veli/rapor/$reportId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -113,17 +131,20 @@ export interface FileRoutesByFullPath {
   '/notion-debug': typeof NotionDebugRoute
   '/notion-health': typeof NotionHealthRoute
   '/notion-schema': typeof NotionSchemaRoute
+  '/raporlar': typeof RaporlarRoute
   '/report-workspace': typeof ReportWorkspaceRoute
   '/schedule': typeof ScheduleRoute
   '/students': typeof StudentsRoute
   '/yardim': typeof YardimRoute
   '/yetkisiz': typeof YetkisizRoute
   '/yonetim': typeof YonetimRoute
+  '/raporlar/$reportId': typeof RaporlarReportIdRoute
   '/sessions/$sessionId': typeof SessionsSessionIdRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
   '/students/$studentId': typeof StudentsStudentIdRoute
   '/students/yeni': typeof StudentsYeniRoute
+  '/veli/rapor/$reportId': typeof VeliRaporReportIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -131,17 +152,20 @@ export interface FileRoutesByTo {
   '/notion-debug': typeof NotionDebugRoute
   '/notion-health': typeof NotionHealthRoute
   '/notion-schema': typeof NotionSchemaRoute
+  '/raporlar': typeof RaporlarRoute
   '/report-workspace': typeof ReportWorkspaceRoute
   '/schedule': typeof ScheduleRoute
   '/students': typeof StudentsRoute
   '/yardim': typeof YardimRoute
   '/yetkisiz': typeof YetkisizRoute
   '/yonetim': typeof YonetimRoute
+  '/raporlar/$reportId': typeof RaporlarReportIdRoute
   '/sessions/$sessionId': typeof SessionsSessionIdRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
   '/students/$studentId': typeof StudentsStudentIdRoute
   '/students/yeni': typeof StudentsYeniRoute
+  '/veli/rapor/$reportId': typeof VeliRaporReportIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -150,17 +174,20 @@ export interface FileRoutesById {
   '/notion-debug': typeof NotionDebugRoute
   '/notion-health': typeof NotionHealthRoute
   '/notion-schema': typeof NotionSchemaRoute
+  '/raporlar': typeof RaporlarRoute
   '/report-workspace': typeof ReportWorkspaceRoute
   '/schedule': typeof ScheduleRoute
   '/students': typeof StudentsRoute
   '/yardim': typeof YardimRoute
   '/yetkisiz': typeof YetkisizRoute
   '/yonetim': typeof YonetimRoute
+  '/raporlar_/$reportId': typeof RaporlarReportIdRoute
   '/sessions_/$sessionId': typeof SessionsSessionIdRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
   '/students_/$studentId': typeof StudentsStudentIdRoute
   '/students_/yeni': typeof StudentsYeniRoute
+  '/veli/rapor/$reportId': typeof VeliRaporReportIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -170,17 +197,20 @@ export interface FileRouteTypes {
     | '/notion-debug'
     | '/notion-health'
     | '/notion-schema'
+    | '/raporlar'
     | '/report-workspace'
     | '/schedule'
     | '/students'
     | '/yardim'
     | '/yetkisiz'
     | '/yonetim'
+    | '/raporlar/$reportId'
     | '/sessions/$sessionId'
     | '/sign-in/$'
     | '/sign-up/$'
     | '/students/$studentId'
     | '/students/yeni'
+    | '/veli/rapor/$reportId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -188,17 +218,20 @@ export interface FileRouteTypes {
     | '/notion-debug'
     | '/notion-health'
     | '/notion-schema'
+    | '/raporlar'
     | '/report-workspace'
     | '/schedule'
     | '/students'
     | '/yardim'
     | '/yetkisiz'
     | '/yonetim'
+    | '/raporlar/$reportId'
     | '/sessions/$sessionId'
     | '/sign-in/$'
     | '/sign-up/$'
     | '/students/$studentId'
     | '/students/yeni'
+    | '/veli/rapor/$reportId'
   id:
     | '__root__'
     | '/'
@@ -206,17 +239,20 @@ export interface FileRouteTypes {
     | '/notion-debug'
     | '/notion-health'
     | '/notion-schema'
+    | '/raporlar'
     | '/report-workspace'
     | '/schedule'
     | '/students'
     | '/yardim'
     | '/yetkisiz'
     | '/yonetim'
+    | '/raporlar_/$reportId'
     | '/sessions_/$sessionId'
     | '/sign-in/$'
     | '/sign-up/$'
     | '/students_/$studentId'
     | '/students_/yeni'
+    | '/veli/rapor/$reportId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -225,17 +261,20 @@ export interface RootRouteChildren {
   NotionDebugRoute: typeof NotionDebugRoute
   NotionHealthRoute: typeof NotionHealthRoute
   NotionSchemaRoute: typeof NotionSchemaRoute
+  RaporlarRoute: typeof RaporlarRoute
   ReportWorkspaceRoute: typeof ReportWorkspaceRoute
   ScheduleRoute: typeof ScheduleRoute
   StudentsRoute: typeof StudentsRoute
   YardimRoute: typeof YardimRoute
   YetkisizRoute: typeof YetkisizRoute
   YonetimRoute: typeof YonetimRoute
+  RaporlarReportIdRoute: typeof RaporlarReportIdRoute
   SessionsSessionIdRoute: typeof SessionsSessionIdRoute
   SignInSplatRoute: typeof SignInSplatRoute
   SignUpSplatRoute: typeof SignUpSplatRoute
   StudentsStudentIdRoute: typeof StudentsStudentIdRoute
   StudentsYeniRoute: typeof StudentsYeniRoute
+  VeliRaporReportIdRoute: typeof VeliRaporReportIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -273,6 +312,13 @@ declare module '@tanstack/react-router' {
       path: '/notion-schema'
       fullPath: '/notion-schema'
       preLoaderRoute: typeof NotionSchemaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/raporlar': {
+      id: '/raporlar'
+      path: '/raporlar'
+      fullPath: '/raporlar'
+      preLoaderRoute: typeof RaporlarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/report-workspace': {
@@ -317,6 +363,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof YonetimRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/raporlar_/$reportId': {
+      id: '/raporlar_/$reportId'
+      path: '/raporlar/$reportId'
+      fullPath: '/raporlar/$reportId'
+      preLoaderRoute: typeof RaporlarReportIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sessions_/$sessionId': {
       id: '/sessions_/$sessionId'
       path: '/sessions/$sessionId'
@@ -352,6 +405,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudentsYeniRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/veli/rapor/$reportId': {
+      id: '/veli/rapor/$reportId'
+      path: '/veli/rapor/$reportId'
+      fullPath: '/veli/rapor/$reportId'
+      preLoaderRoute: typeof VeliRaporReportIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -361,17 +421,20 @@ const rootRouteChildren: RootRouteChildren = {
   NotionDebugRoute: NotionDebugRoute,
   NotionHealthRoute: NotionHealthRoute,
   NotionSchemaRoute: NotionSchemaRoute,
+  RaporlarRoute: RaporlarRoute,
   ReportWorkspaceRoute: ReportWorkspaceRoute,
   ScheduleRoute: ScheduleRoute,
   StudentsRoute: StudentsRoute,
   YardimRoute: YardimRoute,
   YetkisizRoute: YetkisizRoute,
   YonetimRoute: YonetimRoute,
+  RaporlarReportIdRoute: RaporlarReportIdRoute,
   SessionsSessionIdRoute: SessionsSessionIdRoute,
   SignInSplatRoute: SignInSplatRoute,
   SignUpSplatRoute: SignUpSplatRoute,
   StudentsStudentIdRoute: StudentsStudentIdRoute,
   StudentsYeniRoute: StudentsYeniRoute,
+  VeliRaporReportIdRoute: VeliRaporReportIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

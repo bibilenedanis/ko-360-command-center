@@ -166,7 +166,7 @@ function StudentProfilePage() {
           attentionReason={student.attentionReason}
         />
 
-        <nav className="flex gap-1 border-b border-outline-variant" role="tablist" aria-label="Öğrenci 360 sekmeleri">
+        <nav className="flex gap-1 overflow-x-auto whitespace-nowrap border-b border-outline-variant" role="tablist" aria-label="Öğrenci 360 sekmeleri">
           {tabs.map((tab) => (
             <Link
               key={tab.id}

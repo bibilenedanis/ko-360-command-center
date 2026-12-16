@@ -139,7 +139,7 @@ export const createTaskFromSession = createServerFn({ method: "POST" })
         o.name.toLowerCase().includes("session") ||
         o.name.toLowerCase().includes("görüşme") ||
         o.name.toLowerCase().includes("action")
-      );
+      ) ?? options.find((o: any) => o.name === "Follow-up");
       if (sessionOption) {
         notionProperties["Task Type"] = { select: { name: sessionOption.name } };
       }
