@@ -19,11 +19,33 @@ const adminNav = [
   { to: "/yonetim", label: "Yönetim", icon: "admin_panel_settings" },
 ] as const;
 
-export function Sidebar() {
+interface SidebarProps {
+  mobileOpen?: boolean;
+  onClose?: () => void;
+}
+
+export function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
   const { sessionUser } = useRouteContext({ from: "__root__" });
 
   return (
-    <aside className="hidden md:flex flex-col fixed left-0 top-0 h-screen w-64 bg-surface-lowest border-r border-outline-variant z-40">
+    <>
+    {mobileOpen && (
+      <button
+        type="button"
+        aria-label="Menüyü kapat"
+        onClick={onClose}
+        className="md:hidden fixed inset-0 z-40 bg-black/40"
+      />
+    )}
+    <aside
+      onClick={(event) => {
+        if ((event.target as HTMLElement).closest("a")) onClose?.();
+      }}
+      className={cn(
+        "flex-col fixed left-0 top-0 h-screen w-64 bg-surface-lowest border-r border-outline-variant z-50 md:z-40 md:flex",
+        mobileOpen ? "flex" : "hidden",
+      )}
+    >
       <div className="px-6 py-6">
         <h1 className="text-2xl font-extrabold tracking-tight text-primary">Koç360</h1>
         <p className="mt-1 text-[10px] uppercase tracking-widest text-secondary font-mono">
@@ -85,5 +107,6 @@ export function Sidebar() {
         )}
       </div>
     </aside>
+    </>
   );
 }

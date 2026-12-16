@@ -200,3 +200,22 @@ export function localizeSignalText(input: string | null | undefined): string {
 
   return out;
 }
+
+export function formatDateTR(iso: string): string {
+  try {
+    return new Date(iso)
+      .toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" })
+      .replace(".", "");
+  } catch {
+    return iso;
+  }
+}
+
+export function formatMonthYearTR(iso: string): string {
+  try {
+    const text = new Date(iso).toLocaleDateString("tr-TR", { month: "long", year: "numeric" });
+    return text.charAt(0).toLocaleUpperCase("tr-TR") + text.slice(1);
+  } catch {
+    return "";
+  }
+}
