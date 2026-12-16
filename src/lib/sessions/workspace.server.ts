@@ -277,7 +277,7 @@ export async function updateSessionNotes(
       },
     });
 
-    invalidateNotionCache();
+    invalidateNotionCache(getNotionConfig().sessionsDatabaseId);
     return { ok: true };
   } catch (error) {
     if (isNotionClientError(error) && error instanceof APIResponseError) {

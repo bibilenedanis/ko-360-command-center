@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -16,7 +16,7 @@ function useAction() {
     try {
       await fn();
       toast.success(successMsg);
-      await router.invalidate();
+      void router.invalidate();
       return true;
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "İşlem başarısız.");
@@ -542,79 +542,110 @@ function StatusSelect({
 }
 
 export function GoalStatusSelect({ goalId, value }: { goalId: string; value: string | null }) {
-  const { run, pending } = useAction();
+  const { run } = useAction();
+  const [local, setLocal] = useState(value ?? "");
+  useEffect(() => setLocal(value ?? ""), [value]);
   return (
     <span onClick={(e) => e.stopPropagation()}>
       <StatusSelect
         options={GOAL_STATUSES}
-        value={value ?? ""}
-        onChange={(status) => run(() => updateGoalStatus({ data: { goalId, status } }), "Durum güncellendi.")}
-        disabled={pending}
+        value={local}
+        onChange={async (status) => {
+          const prev = local;
+          setLocal(status);
+          const ok = await run(() => updateGoalStatus({ data: { goalId, status } }), "Durum güncellendi.");
+          if (!ok) setLocal(prev);
+        }}
       />
     </span>
   );
 }
 
 export function SprintStatusSelect({ sprintId, value }: { sprintId: string; value: string | null }) {
-  const { run, pending } = useAction();
+  const { run } = useAction();
+  const [local, setLocal] = useState(value ?? "");
+  useEffect(() => setLocal(value ?? ""), [value]);
   return (
     <span onClick={(e) => e.stopPropagation()}>
       <StatusSelect
         options={SPRINT_STATUSES}
-        value={value ?? ""}
-        onChange={(status) => run(() => updateSprintStatus({ data: { sprintId, status } }), "Durum güncellendi.")}
-        disabled={pending}
+        value={local}
+        onChange={async (status) => {
+          const prev = local;
+          setLocal(status);
+          const ok = await run(() => updateSprintStatus({ data: { sprintId, status } }), "Durum güncellendi.");
+          if (!ok) setLocal(prev);
+        }}
       />
     </span>
   );
 }
 
 export function TaskStatusSelect({ taskId, value }: { taskId: string; value: string | null }) {
-  const { run, pending } = useAction();
+  const { run } = useAction();
+  const [local, setLocal] = useState(value ?? "");
+  useEffect(() => setLocal(value ?? ""), [value]);
   return (
     <span onClick={(e) => e.stopPropagation()}>
       <StatusSelect
         options={TASK_STATUSES}
-        value={value ?? ""}
-        onChange={(status) => run(() => updateTaskStatus({ data: { taskId, status } }), "Durum güncellendi.")}
-        disabled={pending}
+        value={local}
+        onChange={async (status) => {
+          const prev = local;
+          setLocal(status);
+          const ok = await run(() => updateTaskStatus({ data: { taskId, status } }), "Durum güncellendi.");
+          if (!ok) setLocal(prev);
+        }}
       />
     </span>
   );
 }
 
 export function SessionStatusSelect({ sessionId, value }: { sessionId: string; value: string | null }) {
-  const { run, pending } = useAction();
+  const { run } = useAction();
+  const [local, setLocal] = useState(value ?? "");
+  useEffect(() => setLocal(value ?? ""), [value]);
   return (
     <span onClick={(e) => e.stopPropagation()}>
       <StatusSelect
         options={SESSION_STATUSES}
-        value={value ?? ""}
-        onChange={(status) => run(() => updateSessionStatus({ data: { sessionId, status } }), "Durum güncellendi.")}
-        disabled={pending}
+        value={local}
+        onChange={async (status) => {
+          const prev = local;
+          setLocal(status);
+          const ok = await run(() => updateSessionStatus({ data: { sessionId, status } }), "Durum güncellendi.");
+          if (!ok) setLocal(prev);
+        }}
       />
     </span>
   );
 }
 
 export function TaskCompleteButton({ taskId, done }: { taskId: string; done: boolean }) {
-  const { run, pending } = useAction();
+  const { run } = useAction();
+  const [local, setLocal] = useState(done);
+  useEffect(() => setLocal(done), [done]);
   return (
     <button
-      onClick={(e) => {
+      type="button"
+      onClick={async (e) => {
         e.stopPropagation();
-        run(async () => {
-          await updateTaskStatus({ data: { taskId, status: done ? "To Do" : "Done" } });
-        }, "Görev güncellendi.");
+        const next = !local;
+        setLocal(next);
+        const ok = await run(
+          () => updateTaskStatus({ data: { taskId, status: next ? "Done" : "To Do" } }),
+          next ? "Görev tamamlandı." : "Görev yeniden açıldı.",
+        );
+        if (!ok) setLocal(!next);
       }}
-      disabled={pending}
       className={cn(
-        "h-5 w-5 flex items-center justify-center border border-outline-variant rounded text-[11px] font-mono uppercase tracking-wider",
-        done ? "bg-primary text-on-primary" : "bg-surface-lowest text-on-surface-variant"
+        "h-5 w-5 shrink-0 flex items-center justify-center border border-outline-variant rounded text-[11px] font-mono",
+        local ? "bg-primary text-on-primary" : "bg-surface-lowest text-on-surface-variant",
       )}
-      aria-label="Tamamlandı olarak işaretle"
+      aria-label={local ? "Yeniden aç" : "Tamamlandı olarak işaretle"}
+      aria-pressed={local}
     >
-      {done && "✓"}
+      {local && "✓"}
     </button>
   );
 }
