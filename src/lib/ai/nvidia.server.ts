@@ -17,17 +17,29 @@ export class NvidiaProvider implements LLMProvider {
   }
 
   async generate(promptDocument: PromptDocument): Promise<PromptOutput> {
+    const primary = this.config.model;
+    const fallback = process.env.NVIDIA_FALLBACK_MODEL || "nvidia/nemotron-3.5-super-vl-120b-a12b";
+    try {
+      return await this.generateWith(primary, 40_000, promptDocument);
+    } catch (e) {
+      if (fallback === primary) throw e;
+      console.warn(`[ai] ${primary} başarısız, yedek modele geçiliyor: ${(e as Error).message?.slice(0, 200)}`);
+      return await this.generateWith(fallback, 60_000, promptDocument);
+    }
+  }
+
+  private async generateWith(model: string, timeoutMs: number, promptDocument: PromptDocument): Promise<PromptOutput> {
     let response: Response;
     try {
     response = await fetch(NVIDIA_API_URL, {
       method: "POST",
-      signal: AbortSignal.timeout(90_000),
+      signal: AbortSignal.timeout(timeoutMs),
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${this.config.apiKey}`,
       },
       body: JSON.stringify({
-        model: this.config.model,
+        model,
         messages: [
           {
             role: "system",
@@ -46,7 +58,7 @@ export class NvidiaProvider implements LLMProvider {
     } catch (e) {
       const name = (e as { name?: string })?.name;
       if (name === "TimeoutError" || name === "AbortError") {
-        throw new Error("AI servisi 90 saniyede yanıt vermedi. Lütfen biraz sonra tekrar deneyin.");
+        throw new Error(`AI servisi ${Math.round(timeoutMs / 1000)} saniyede yanıt vermedi. Lütfen biraz sonra tekrar deneyin.`);
       }
       throw e;
     }
@@ -77,7 +89,7 @@ export class NvidiaProvider implements LLMProvider {
 
     return {
       text,
-      model: this.config.model,
+      model,
       generatedAt: new Date().toISOString(),
       promptTokens: data.usage?.prompt_tokens,
       completionTokens: data.usage?.completion_tokens,
