@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { firstClick } from "@/lib/ui/double-submit";
 import { PanelHeader } from "./PanelHeader";
 import { listPortalAccess, invitePortalUser, removePortalAccess } from "@/lib/portal/access-invite.server";
 
@@ -65,6 +66,7 @@ export function PortalAccessPanel({ studentId }: { studentId: string }) {
           className="flex flex-wrap gap-2"
           onSubmit={async (e) => {
             e.preventDefault();
+            if (busy || !firstClick("portal-davet")) return;
             setBusy(true);
             try {
               const r = await invitePortalUser({ data: { studentId, email, role } });

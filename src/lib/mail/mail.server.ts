@@ -8,22 +8,33 @@ export function mailConfigured(): boolean {
 
 let transport: ReturnType<typeof nodemailer.createTransport> | null = null;
 
-export async function sendMail(to: string, subject: string, text: string, html?: string): Promise<boolean> {
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Geçici hatalarda 3 deneme (0 / 1 sn / 3 sn). Kalıcı başarısızlık System Log'a "E-posta gönderilemedi" olarak yazılır. */
+export async function sendMail(to: string, subject: string, text: string, html?: string, _opts?: { noAlert?: boolean }): Promise<boolean> {
   if (!mailConfigured() || !to.includes("@")) return false;
-  try {
-    transport ??= nodemailer.createTransport({
-      host: process.env.SMTP_HOST || "smtp-relay.brevo.com",
-      port: Number(process.env.SMTP_PORT || 587),
-      secure: false,
-      auth: { user: process.env.SMTP_USER!, pass: process.env.SMTP_PASS! },
-    });
-    await transport.sendMail({ from: process.env.MAIL_FROM || "Koç360 <info@bibilenedanis.com>", to, subject, text, html });
-    await logAudit("E-posta", to, subject);
-    return true;
-  } catch (err) {
-    await logError(err, "mail");
-    return false;
+  transport ??= nodemailer.createTransport({
+    host: process.env.SMTP_HOST || "smtp-relay.brevo.com",
+    port: Number(process.env.SMTP_PORT || 587),
+    secure: false,
+    auth: { user: process.env.SMTP_USER!, pass: process.env.SMTP_PASS! },
+  });
+  let lastErr: unknown;
+  for (const wait of [0, 1000, 3000]) {
+    if (wait) await sleep(wait);
+    try {
+      await transport.sendMail({ from: process.env.MAIL_FROM || "Koç360 <info@bibilenedanis.com>", to, subject, text, html });
+      await logAudit("E-posta", to, subject);
+      return true;
+    } catch (err: any) {
+      lastErr = err;
+      const code = Number(err?.responseCode ?? 0);
+      if (code >= 500 && code < 600 && code !== 521) break; // kalıcı ret (adres/kimlik): tekrar deneme
+    }
   }
+  const e = new Error(`E-posta gönderilemedi: ${to} — ${lastErr instanceof Error ? lastErr.message : String(lastErr)}`);
+  await logError(e, "mail");
+  return false;
 }
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);

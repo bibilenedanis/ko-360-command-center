@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
+import { firstClick } from "@/lib/ui/double-submit";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell/AppShell";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -44,6 +45,7 @@ function RaporlarPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (pending || !firstClick("rapor-olustur")) return;
     setPending(true);
     try {
       const res = await createReport({ data: { studentId: form.studentId, reportType: form.reportType, periodStart: form.periodStart, periodEnd: form.periodEnd } });

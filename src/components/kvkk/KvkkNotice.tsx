@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { firstClick } from "@/lib/ui/double-submit";
 import type { SessionUser } from "@/lib/auth/session";
 import { acceptKvkk } from "@/lib/kvkk/kvkk";
 
@@ -13,6 +14,7 @@ export function KvkkNotice({ user }: { user?: SessionUser }) {
   const isParent = user.role === "parent";
 
   const submit = async () => {
+    if (busy || !firstClick("kvkk")) return;
     setBusy(true);
     setError(null);
     try {

@@ -140,17 +140,40 @@ function toItem(page: RawNotionPage, studentNames: Map<string, string>) {
   };
 }
 
-export function shareToken(reportId: string): string {
-  const secret = process.env.CLERK_SECRET_KEY ?? "koc360";
+function tokenWith(secret: string, reportId: string): string {
   const hmac = createHmac("sha256", secret);
   hmac.update("report:" + reportId.replace(/-/g, ""));
   return hmac.digest("hex").slice(0, 32);
 }
 
+/** Veli linki anahtarı: ayrı REPORT_SHARE_SECRET ile (Clerk anahtarı değişince linkler bozulmasın). Tahmin edilebilir yedek değer yok. */
+export function shareToken(reportId: string): string {
+  const secret = process.env.REPORT_SHARE_SECRET || process.env.CLERK_SECRET_KEY;
+  if (!secret) throw new Error("REPORT_SHARE_SECRET tanımlı değil.");
+  return tokenWith(secret, reportId);
+}
+
+const eq = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+
 function verifyToken(reportId: string, token: string): boolean {
-  const expected = shareToken(reportId);
-  if (expected.length !== token.length) return false;
-  return timingSafeEqual(Buffer.from(expected), Buffer.from(token));
+  if (!/^[0-9a-f]{32}$/.test(token)) return false;
+  if (eq(shareToken(reportId), token)) return true;
+  // Geçiş dönemi: daha önce Clerk anahtarıyla üretilip e-postayla gönderilmiş linkler çalışmaya devam eder.
+  const legacy = process.env.CLERK_SECRET_KEY;
+  return !!legacy && !!process.env.REPORT_SHARE_SECRET && eq(tokenWith(legacy, reportId), token);
+}
+
+// Kaba kuvvet koruması: aynı IP 10 dk içinde 20 geçersiz denemeden sonra engellenir (sunucu örneği başına).
+const badTries = new Map<string, { n: number; t: number }>();
+function tooManyTries(ip: string): boolean {
+  const r = badTries.get(ip);
+  return !!r && Date.now() - r.t < 600_000 && r.n >= 20;
+}
+function noteBadTry(ip: string) {
+  const r = badTries.get(ip);
+  if (!r || Date.now() - r.t > 600_000) badTries.set(ip, { n: 1, t: Date.now() });
+  else r.n++;
+  if (badTries.size > 5000) badTries.clear();
 }
 
 async function assertReportAccess(reportId: string) {
@@ -435,7 +458,16 @@ export const getPublicReport = createServerFn({ method: "GET" })
   })
   .handler(async ({ data }) => {
     const { reportId, token } = data;
-    if (!verifyToken(reportId, token)) return { ok: false, reason: "invalid" };
+    const { getRequestIP } = await import("@tanstack/react-start/server");
+    const ip = (getRequestIP({ xForwardedFor: true }) as string | undefined) ?? "?";
+    const { logAudit } = await import("@/lib/system/log.server");
+    if (tooManyTries(ip)) return { ok: false, reason: "invalid" };
+    if (!verifyToken(reportId, token)) {
+      noteBadTry(ip);
+      const r = badTries.get(ip)!;
+      if (r.n === 1 || r.n === 20) await logAudit("Geçersiz rapor linki", reportId, `IP ${ip} · ${r.n}. deneme${r.n === 20 ? " · engellendi" : ""}`);
+      return { ok: false, reason: "invalid" };
+    }
     const client = notion();
     const dsId = await getReportsDataSourceId();
     let page: any;
@@ -451,6 +483,7 @@ export const getPublicReport = createServerFn({ method: "GET" })
     const props = page.properties as any;
     const status = extractSelect(props, "Status");
     if (status !== "Shared") return { ok: false, reason: "not_shared" };
+    await logAudit("Rapor görüntülendi", reportId, `IP ${ip}`);
     const studentIds = extractRelationIds(props, "Student");
     let studentFirstName = "Öğrenci";
     if (studentIds.length) {
