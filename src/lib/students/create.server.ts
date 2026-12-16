@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { clerkClient } from "@clerk/tanstack-react-start/server";
 import { getCurrentUser } from "@/lib/auth/session.server";
 import { createNotionClient, isNotionClientError, APIResponseError } from "@/lib/notion/client.server";
-import { fetchDatabaseSchema, resolveDataSourceId } from "@/lib/notion/queries.server";
+import { fetchDatabaseSchema, invalidateNotionCache, resolveDataSourceId } from "@/lib/notion/queries.server";
 import { getNotionConfig } from "@/lib/notion/config.server";
 
 export interface StudentFormOptions {
@@ -295,6 +295,7 @@ export const createStudent = createServerFn({ method: "POST" })
       }
     }
 
+    invalidateNotionCache();
     return { id: studentPageId };
   });
 

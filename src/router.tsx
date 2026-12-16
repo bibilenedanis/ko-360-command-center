@@ -9,7 +9,9 @@ export const getRouter = () => {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
-    defaultPreloadStaleTime: 0,
+    // Ziyaret edilen sayfa 30 sn taze sayılır; linke dokunulunca/üzerine gelinince önceden yüklenir.
+    defaultStaleTime: 30_000,
+    defaultPreload: "intent",
   });
 
   return router;

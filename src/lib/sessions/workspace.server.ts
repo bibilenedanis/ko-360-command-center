@@ -1,4 +1,4 @@
-import { fetchSessions, resolveDataSourceId } from "@/lib/notion/queries.server";
+import { fetchSessions, invalidateNotionCache, resolveDataSourceId } from "@/lib/notion/queries.server";
 import {
   extractDate,
   extractRelationIds,
@@ -277,6 +277,7 @@ export async function updateSessionNotes(
       },
     });
 
+    invalidateNotionCache();
     return { ok: true };
   } catch (error) {
     if (isNotionClientError(error) && error instanceof APIResponseError) {

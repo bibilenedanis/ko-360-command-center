@@ -43,7 +43,29 @@ export async function resolveDataSourceId(databaseId: string): Promise<string> {
   return dataSourceId;
 }
 
-export async function fetchDatabasePages(databaseId: string | undefined, label: string): Promise<NotionQueryOutcome<RawNotionPage[]>> {
+// Sunucu önbelleği: aynı veritabanı 60 sn içinde tekrar sorgulanmaz, eşzamanlı istekler tek sorguyu paylaşır.
+const PAGE_CACHE_TTL_MS = 60_000;
+const pageCache = new Map<string, { at: number; promise: Promise<NotionQueryOutcome<RawNotionPage[]>> }>();
+
+/** Notion'a yazma yapıldıktan sonra çağrılır; sonraki okuma taze veri getirir. */
+export function invalidateNotionCache(databaseId?: string) {
+  if (databaseId) pageCache.delete(databaseId);
+  else pageCache.clear();
+}
+
+export function fetchDatabasePages(databaseId: string | undefined, label: string): Promise<NotionQueryOutcome<RawNotionPage[]>> {
+  if (!databaseId) return fetchDatabasePagesUncached(databaseId, label);
+  const hit = pageCache.get(databaseId);
+  if (hit && Date.now() - hit.at < PAGE_CACHE_TTL_MS) return hit.promise;
+  const promise = fetchDatabasePagesUncached(databaseId, label).then((result) => {
+    if (!result.ok && result.reason === "api_error") pageCache.delete(databaseId);
+    return result;
+  });
+  pageCache.set(databaseId, { at: Date.now(), promise });
+  return promise;
+}
+
+async function fetchDatabasePagesUncached(databaseId: string | undefined, label: string): Promise<NotionQueryOutcome<RawNotionPage[]>> {
   if (!databaseId) return { ok: false, reason: "not_configured", message: `${label} database ID is not set.` };
   const clientResult = createNotionClient();
   if (!clientResult.ok) return { ok: false, reason: "not_configured", message: clientResult.message };

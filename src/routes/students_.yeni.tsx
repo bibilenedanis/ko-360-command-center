@@ -73,6 +73,7 @@ function YeniOgrenciPage() {
       };
 
       const result = await createStudent({ data: payload });
+      await router.invalidate();
       await router.navigate({ to: "/students/$studentId", params: { studentId: result.id } });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Bir hata oluştu.");
