@@ -1,8 +1,14 @@
 import { cn } from "@/lib/utils";
 import { localizeStatus, formatShortDateTR } from "@/lib/ui/labels";
 import type { StudentProfileRecord } from "@/lib/students/profile.server";
+import { createTaskFromSession } from "@/lib/sessions/actions.server";
+import { toast } from "sonner";
+import { useRouter } from "@tanstack/react-router";
+import { useState } from "react";
 
 interface SessionTasksPanelProps {
+  sessionId: string;
+  commitments: string;
   overdue: StudentProfileRecord[];
   upcoming: StudentProfileRecord[];
   other: StudentProfileRecord[];
@@ -73,12 +79,62 @@ function TaskRow({
   );
 }
 
+function extractCandidates(commitments: string): string[] {
+  return commitments
+    .split("\n")
+    .map((line) => line.replace(/^[\s\-•*\d.)]+/, "").trim())
+    .filter((line) => line.length > 0)
+    .slice(0, 10);
+}
+
 export function SessionTasksPanel({
+  sessionId,
+  commitments,
   overdue,
   upcoming,
   other,
 }: SessionTasksPanelProps) {
+  const router = useRouter();
   const total = overdue.length + upcoming.length + other.length;
+  const candidates = extractCandidates(commitments);
+  const [addedSet, setAddedSet] = useState<Set<string>>(new Set());
+  const [pendingText, setPendingText] = useState<string | null>(null);
+  const [manualTitle, setManualTitle] = useState("");
+  const [manualDueDate, setManualDueDate] = useState("");
+  const [manualPending, setManualPending] = useState(false);
+
+  async function handleConvertToTask(title: string) {
+    setPendingText(title);
+    try {
+      await createTaskFromSession({ data: { sessionId, title, dueDate: undefined } });
+      toast.success("Görev eklendi.");
+      setAddedSet((prev) => new Set(prev).add(title));
+      await router.invalidate();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Görev eklenemedi.");
+    } finally {
+      setPendingText(null);
+    }
+  }
+
+  async function handleManualAdd() {
+    const title = manualTitle.trim();
+    if (!title) return;
+    setManualPending(true);
+    try {
+      await createTaskFromSession({
+        data: { sessionId, title, dueDate: manualDueDate || undefined },
+      });
+      toast.success("Görev eklendi.");
+      setManualTitle("");
+      setManualDueDate("");
+      await router.invalidate();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Görev eklenemedi.");
+    } finally {
+      setManualPending(false);
+    }
+  }
 
   return (
     <section className="border border-outline-variant bg-surface-lowest">
@@ -96,6 +152,67 @@ export function SessionTasksPanel({
           <span className="text-[11px] font-mono tabular-nums text-on-surface-variant">
             {total}
           </span>
+        </div>
+      </div>
+
+      <div className="px-5 py-4 border-b border-outline-variant">
+        <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.08em] text-on-surface-variant">
+          Aksiyonları göreve çevir
+        </h3>
+        {candidates.length > 0 ? (
+          <div className="space-y-2">
+            {candidates.map((text) => {
+              const isAdded = addedSet.has(text);
+              const isPending = pendingText === text;
+              return (
+                <div key={text} className="flex items-center justify-between gap-3 px-3 py-2 bg-surface-high rounded">
+                  <span className="flex-1 min-w-0 text-sm text-on-surface break-words">{text}</span>
+                  {isAdded ? (
+                    <span className="shrink-0 text-primary text-sm">✓ Eklendi</span>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={isPending}
+                      onClick={() => handleConvertToTask(text)}
+                      className="shrink-0 border border-outline-variant px-2 py-1 text-[11px] font-mono font-semibold uppercase tracking-wider hover:bg-surface-high disabled:opacity-50"
+                    >
+                      {isPending ? "Ekleniyor…" : "Göreve çevir"}
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="text-sm text-on-surface-variant">
+            "Taahhütler ve Çalışmalar" alanına her satıra bir aksiyon yazıp kaydedin; burada göreve çevirebilirsiniz.
+          </p>
+        )}
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          <input
+            type="text"
+            placeholder="Yeni görev"
+            value={manualTitle}
+            onChange={(e) => setManualTitle(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && handleManualAdd()}
+            className="flex-1 min-w-0 border border-outline-variant bg-surface-lowest px-3 py-2 text-sm"
+          />
+          <input
+            type="date"
+            value={manualDueDate}
+            onChange={(e) => setManualDueDate(e.target.value)}
+            aria-label="Son tarih"
+            className="w-[140px] border border-outline-variant bg-surface-lowest px-3 py-2 text-sm"
+          />
+          <button
+            type="button"
+            disabled={manualPending || !manualTitle.trim()}
+            onClick={handleManualAdd}
+            className="bg-primary text-on-primary px-3 py-2 text-[11px] font-mono font-semibold uppercase tracking-wider disabled:opacity-50"
+          >
+            {manualPending ? "Ekleniyor…" : "Ekle"}
+          </button>
         </div>
       </div>
 
