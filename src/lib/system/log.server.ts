@@ -75,8 +75,8 @@ export function withAudit(client: Client): Client {
   const update = pages.update.bind(pages);
   pages.create = async (args: any) => {
     const res = await create(args);
-    const db = args?.parent?.database_id ?? args?.parent?.page_id ?? "";
-    await logAudit("Oluşturma", `${titleOf(args?.properties) || res?.id} (${db})`, `Alanlar: ${Object.keys(args?.properties ?? {}).join(", ")}`);
+    const db = args?.parent?.database_id ?? args?.parent?.data_source_id ?? args?.parent?.page_id ?? "";
+    await logAudit("Oluşturma", db ? `${titleOf(args?.properties) || res?.id} (${db})` : titleOf(args?.properties) || res?.id, `Alanlar: ${Object.keys(args?.properties ?? {}).join(", ")}`);
     return res;
   };
   pages.update = async (args: any) => {
