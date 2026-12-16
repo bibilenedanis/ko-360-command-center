@@ -21,6 +21,7 @@ import { generateSessionBrief, SessionBriefValidationError } from "@/lib/session
 import { getLatestSessionBrief } from "@/lib/sessions/repository.server";
 import type { SessionBriefRecord } from "@/lib/sessions/repository.server";
 import { mapSessionBriefToDisplayData } from "@/lib/sessions/mapper";
+import { SessionStatusSelect } from "@/components/student-360/actions";
 
 const loadSessionWorkspace = createServerFn({ method: "GET" })
   .validator((data: unknown) => {
@@ -146,6 +147,13 @@ function SessionWorkspacePage() {
         />
 
         <CoachingFlowStrip activeStep="session" />
+
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-on-surface-variant">
+            Görüşme durumu
+          </span>
+          <SessionStatusSelect sessionId={session.id} value={session.status} />
+        </div>
 
         <AIBriefingPanel
           data={result.data}

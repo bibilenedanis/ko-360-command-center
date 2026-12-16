@@ -17,6 +17,17 @@ import {
 } from "@/lib/students/profile.server";
 import { Link } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
+import {
+  NewGoalButton,
+  NewSprintButton,
+  NewTaskButton,
+  NewAssessmentButton,
+  NewSessionButton,
+} from "@/components/student-360/actions";
+
+function Toolbar({ children }: { children: React.ReactNode }) {
+  return <div className="flex flex-wrap items-center justify-end gap-2">{children}</div>;
+}
 
 const SekmeSchema = [
   "genel",
@@ -50,10 +61,10 @@ export const Route = createFileRoute("/students_/$studentId")({
   },
   head: () => ({
     meta: [
-      { title: "Student 360 — Koç360" },
+      { title: "Öğrenci 360 — Koç360" },
       {
         name: "description",
-        content: "Koç360 Student 360 koçluk profili.",
+        content: "Koç360 Öğrenci 360 koçluk profili.",
       },
     ],
   }),
@@ -100,10 +111,26 @@ function StudentProfilePage() {
           </div>
         );
       case "gorusmeler":
-        return <SessionsTab sessions={data.sessions} />;
+        return (
+          <div className="space-y-4">
+            <Toolbar>
+              <NewSessionButton studentId={student.id} />
+            </Toolbar>
+            <SessionsTab sessions={data.sessions} />
+          </div>
+        );
       case "hedefler":
         return (
           <div className="space-y-6">
+            <Toolbar>
+              <NewGoalButton studentId={student.id} />
+              <NewSprintButton studentId={student.id} goals={data.goals.map((g) => ({ id: g.id, title: g.title }))} />
+              <NewTaskButton
+                studentId={student.id}
+                sprints={data.sprints.map((x) => ({ id: x.id, title: x.title }))}
+                goals={data.goals.map((g) => ({ id: g.id, title: g.title }))}
+              />
+            </Toolbar>
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
               <GoalsPanel items={data.goals} />
               <SprintPanel items={data.sprints} />
@@ -112,7 +139,14 @@ function StudentProfilePage() {
           </div>
         );
       case "analiz":
-        return <AnalysisTab assessments={data.assessments} />;
+        return (
+          <div className="space-y-4">
+            <Toolbar>
+              <NewAssessmentButton studentId={student.id} />
+            </Toolbar>
+            <AnalysisTab assessments={data.assessments} />
+          </div>
+        );
       case "gecmis":
         return <HistoryTab data={data} />;
       default:
