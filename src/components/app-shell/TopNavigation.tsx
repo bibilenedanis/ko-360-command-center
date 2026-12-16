@@ -8,11 +8,23 @@ const topNav = [
   { to: "/schedule", label: "Takvim" },
 ] as const;
 
-export function TopNavigation() {
+interface TopNavigationProps {
+  onMenuClick?: () => void;
+}
+
+export function TopNavigation({ onMenuClick }: TopNavigationProps) {
   return (
     <header className="fixed top-0 right-0 left-0 md:left-64 z-30 h-16 bg-surface border-b border-outline-variant">
-      <div className="h-full px-8 flex items-center justify-between">
-        <div className="flex items-center gap-10">
+      <div className="h-full px-4 md:px-8 flex items-center justify-between">
+        <div className="flex items-center gap-3 md:gap-10">
+          <button
+            type="button"
+            aria-label="Menüyü aç"
+            onClick={onMenuClick}
+            className="md:hidden p-2 -ml-2 rounded hover:bg-surface-high transition-colors text-primary"
+          >
+            <Icon name="menu" className="text-[24px]" />
+          </button>
           <span className="text-2xl font-extrabold tracking-tight text-primary">Koç360</span>
           <nav className="hidden lg:flex items-center gap-8">
             {topNav.map((item) => (
