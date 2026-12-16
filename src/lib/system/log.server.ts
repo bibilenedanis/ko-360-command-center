@@ -65,7 +65,12 @@ export async function auditExists(action: string, target: string, sinceIso: stri
       ] },
     }),
   });
-  if (!res.ok) throw new Error(`System Log sorgulanamadı (${res.status})`);
+  if (!res.ok) {
+    const t = await res.text();
+    // Notion, hiç kullanılmamış bir seçenekle filtrelemeyi 400 ile reddeder: bu "kayıt yok" demektir.
+    if (res.status === 400 && /select option .* not found/i.test(t)) return false;
+    throw new Error(`System Log sorgulanamadı (${res.status})`);
+  }
   const j: any = await res.json();
   return (j.results?.length ?? 0) > 0;
 }

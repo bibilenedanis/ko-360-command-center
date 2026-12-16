@@ -57,6 +57,7 @@ export default {
         }
         const { sendDailyCoachDigest } = await import("./lib/mail/notify.server");
         const result = await sendDailyCoachDigest();
+        console.log("[cron] günlük özet", JSON.stringify(result));
         return Response.json(result);
       }
       const handler = await getServerEntry();

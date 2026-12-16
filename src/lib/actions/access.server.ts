@@ -15,6 +15,13 @@ export async function requireStaff(): Promise<StaffUser> {
   return user as StaffUser;
 }
 
+/** Yalnız yönetici (teşhis sayfaları vb.). */
+export async function requireAdmin(): Promise<StaffUser> {
+  const user = await requireStaff();
+  if (user.role !== "admin") throw new Error("Bu işlem için yetkiniz yok.");
+  return user;
+}
+
 /** Öğrenciye erişim: yönetici hepsine, koç yalnız "Koç E-posta" kendisi olan öğrenciye. */
 export async function assertStudentAccess(studentId: string): Promise<{ user: StaffUser; student: RawNotionPage }> {
   const user = await requireStaff();

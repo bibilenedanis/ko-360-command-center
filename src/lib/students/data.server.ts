@@ -1,5 +1,6 @@
 import { fetchStudents } from "@/lib/notion/queries.server";
 import { transformStudentToListItem } from "@/lib/notion/transformers";
+import { requireStaff } from "@/lib/actions/access.server";
 import type { StudentListItem } from "@/types/koc360";
 import { getCurrentUser } from "@/lib/auth/session.server";
 import { filterStudentsForUser } from "@/lib/auth/scope";
@@ -16,7 +17,7 @@ function attentionRank(student: StudentListItem): number {
 }
 
 export async function getStudentsData(): Promise<StudentsData> {
-  const user = await getCurrentUser();
+  const user = await requireStaff(); // öğrenci/veli koç verisine erişemez; kendi panelleri /ogrenci, /veli-paneli
   const result = await fetchStudents();
 
   if (!result.ok) {

@@ -36,7 +36,7 @@ export async function notifyParentsReportShared(reportPage: any, sharePath: stri
 }
 
 /** Her sabah: her koça bugünkü görüşmelerinin listesi. Sabah 08:00 (TR) cron ile çağrılır. */
-export async function sendDailyCoachDigest(): Promise<{ coaches: number; sessions: number }> {
+export async function sendDailyCoachDigest(): Promise<{ coaches: number; sessions: number; skipped?: number }> {
   if (!mailConfigured()) return { coaches: 0, sessions: 0 };
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" });
   const [st, se] = await Promise.all([fetchStudents(), fetchSessions()]);
@@ -58,10 +58,11 @@ export async function sendDailyCoachDigest(): Promise<{ coaches: number; session
   const { auditExists, logAudit } = await import("@/lib/system/log.server");
   const dayStart = new Date(`${today}T00:00:00+03:00`).toISOString();
   const { createHash } = await import("node:crypto");
+  let skipped = 0;
   for (const [coach, list] of byCoach) {
     const coachKey = `${today} koc:${createHash("sha256").update(coach).digest("hex").slice(0, 12)}`;
     // Cron iki kez tetiklenirse aynı koça aynı gün ikinci özet gitmez.
-    if (await auditExists("Günlük özet", coachKey, dayStart)) continue;
+    if (await auditExists("Günlük özet", coachKey, dayStart)) { skipped++; continue; }
     list.sort((a, b) => a.time.localeCompare(b.time));
     total += list.length;
     const rows = list.map((x) => `<li><b>${esc(x.time)}</b> — ${esc(x.student)}${x.title ? ` · ${esc(x.title)}` : ""}</li>`).join("");
@@ -72,5 +73,5 @@ export async function sendDailyCoachDigest(): Promise<{ coaches: number; session
       layout(`Bugün ${list.length} görüşmen var`, `<ul>${rows}</ul><p><a href="${appOrigin()}/schedule">Takvimi aç</a></p>`),
     ).then(async (ok) => { if (ok) await logAudit("Günlük özet", coachKey, `${list.length} görüşme`); });
   }
-  return { coaches: byCoach.size, sessions: total };
+  return { coaches: byCoach.size - skipped, sessions: total, skipped };
 }
