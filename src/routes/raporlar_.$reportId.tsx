@@ -136,8 +136,8 @@ function RaporPage() {
           ← Raporlar
         </Link>
 
-        <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 no-print">
-          <div>
+        <header className="flex flex-col xl:flex-row xl:items-end xl:justify-between gap-4 no-print">
+          <div className="shrink-0">
             <p className="text-xs font-mono uppercase tracking-[0.18em] text-on-surface-variant">{report.studentName}</p>
             <h1 className="mt-2 text-3xl font-semibold text-on-surface">{labelOf(REPORT_TYPES, report.reportType)} Rapor</h1>
             <p className="mt-2 text-sm text-on-surface-variant">{fmt(report.periodStart)} – {fmt(report.periodEnd)}</p>
