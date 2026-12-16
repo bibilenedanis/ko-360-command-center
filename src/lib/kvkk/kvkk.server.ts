@@ -1,4 +1,5 @@
 import { clerkClient } from "@clerk/tanstack-react-start/server";
+import { logAudit } from "@/lib/system/log.server";
 import { getCurrentUser, invalidateUserCache } from "@/lib/auth/session.server";
 
 export const KVKK_VERSION = "2026-12-taslak";
@@ -12,5 +13,6 @@ export async function acceptKvkkForCurrentUser(parentConsent: boolean): Promise<
   if (user.role === "parent") kvkk.parentConsent = true;
   await clerkClient().users.updateUserMetadata(user.userId, { publicMetadata: { kvkk } });
   invalidateUserCache(user.userId);
+  await logAudit("KVKK onayı", user.email, user.role === "parent" ? "veli açık rıza dahil" : user.role ?? "");
   return { ok: true };
 }

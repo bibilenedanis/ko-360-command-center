@@ -1,4 +1,5 @@
 import { Client, APIResponseError, isNotionClientError } from "@notionhq/client";
+import { withAudit } from "@/lib/system/log.server";
 
 export interface NotionClientResult {
   ok: true;
@@ -35,6 +36,6 @@ export function createNotionClient(): NotionClientOutcome {
   }
   return {
     ok: true,
-    client: new Client({ auth: token, timeoutMs: 10000 }),
+    client: withAudit(new Client({ auth: token, timeoutMs: 10000 })),
   };
 }

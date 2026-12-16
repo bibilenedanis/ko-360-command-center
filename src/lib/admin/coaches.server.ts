@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { logAudit } from "@/lib/system/log.server";
 import { clerkClient } from "@clerk/tanstack-react-start/server";
 import { getRequest } from "@tanstack/react-start/server";
 import { createNotionClient } from "@/lib/notion/client.server";
@@ -88,6 +89,7 @@ export const inviteCoach = createServerFn({ method: "POST" })
       redirectUrl: `${origin}/sign-up`,
       ignoreExisting: true,
     });
+    await logAudit("Koç daveti", data.email);
 
     return { success: true };
   });
@@ -103,6 +105,7 @@ export const revokeInvitation = createServerFn({ method: "POST" })
     await requireAdmin();
 
     await clerkClient().invitations.revokeInvitation(data.invitationId);
+    await logAudit("Koç daveti iptal", data.invitationId);
 
     return { success: true };
   });

@@ -416,7 +416,16 @@ export const setReportStatus = createServerFn({ method: "POST" })
       properties: { Status: selectProp(status) },
     });
     const shareUrlPath = status === "Shared" ? `/veli/rapor/${reportId}?t=${shareToken(reportId)}` : null;
-    return { ok: true, shareUrlPath };
+    let mailed = 0;
+    if (shareUrlPath && currentStatus !== "Shared") {
+      try {
+        const { notifyParentsReportShared } = await import("@/lib/mail/notify.server");
+        mailed = await notifyParentsReportShared(page, shareUrlPath);
+      } catch (err) {
+        console.error("veli e-postası gönderilemedi", err);
+      }
+    }
+    return { ok: true, shareUrlPath, mailed };
   });
 
 export const getPublicReport = createServerFn({ method: "GET" })

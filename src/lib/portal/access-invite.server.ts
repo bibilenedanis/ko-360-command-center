@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { logAudit } from "@/lib/system/log.server";
 import { getRequest } from "@tanstack/react-start/server";
 import { clerkClient } from "@clerk/tanstack-react-start/server";
 import { assertStudentAccess } from "@/lib/actions/access.server";
@@ -83,6 +84,7 @@ export const invitePortalUser = createServerFn({ method: "POST" })
       const ids = Array.from(new Set([...idsOf(u.publicMetadata), data.studentId]));
       await clerk.users.updateUserMetadata(u.id, { publicMetadata: { role: data.role, studentIds: ids } });
       invalidateUserCache(u.id);
+      await logAudit("Portal erişimi bağlama", `${data.email} → ${data.studentId}`, data.role);
       return { ok: true, mode: "linked" as const };
     }
     await clerk.invitations.createInvitation({
@@ -91,6 +93,7 @@ export const invitePortalUser = createServerFn({ method: "POST" })
       redirectUrl: `${origin()}/sign-up`,
       ignoreExisting: true,
     });
+    await logAudit("Portal daveti", `${data.email} → ${data.studentId}`, data.role);
     return { ok: true, mode: "invited" as const };
   });
 
@@ -118,5 +121,6 @@ export const removePortalAccess = createServerFn({ method: "POST" })
       await clerk.users.updateUserMetadata(u.id, { publicMetadata: { role, studentIds: ids } });
       invalidateUserCache(u.id);
     }
+    await logAudit("Portal erişimi kaldırma", data.studentId, data.userId ?? data.invitationId ?? "");
     return { ok: true };
   });
