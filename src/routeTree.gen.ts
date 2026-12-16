@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AyarlarRouteImport } from './routes/ayarlar'
+import { Route as KvkkRouteImport } from './routes/kvkk'
 import { Route as NotionDebugRouteImport } from './routes/notion-debug'
 import { Route as NotionHealthRouteImport } from './routes/notion-health'
 import { Route as NotionSchemaRouteImport } from './routes/notion-schema'
@@ -38,6 +39,11 @@ const IndexRoute = IndexRouteImport.update({
 const AyarlarRoute = AyarlarRouteImport.update({
   id: '/ayarlar',
   path: '/ayarlar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KvkkRoute = KvkkRouteImport.update({
+  id: '/kvkk',
+  path: '/kvkk',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NotionDebugRoute = NotionDebugRouteImport.update({
@@ -134,6 +140,7 @@ const VeliRaporReportIdRoute = VeliRaporReportIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ayarlar': typeof AyarlarRoute
+  '/kvkk': typeof KvkkRoute
   '/notion-debug': typeof NotionDebugRoute
   '/notion-health': typeof NotionHealthRoute
   '/notion-schema': typeof NotionSchemaRoute
@@ -156,6 +163,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ayarlar': typeof AyarlarRoute
+  '/kvkk': typeof KvkkRoute
   '/notion-debug': typeof NotionDebugRoute
   '/notion-health': typeof NotionHealthRoute
   '/notion-schema': typeof NotionSchemaRoute
@@ -179,6 +187,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/ayarlar': typeof AyarlarRoute
+  '/kvkk': typeof KvkkRoute
   '/notion-debug': typeof NotionDebugRoute
   '/notion-health': typeof NotionHealthRoute
   '/notion-schema': typeof NotionSchemaRoute
@@ -203,6 +212,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/ayarlar'
+    | '/kvkk'
     | '/notion-debug'
     | '/notion-health'
     | '/notion-schema'
@@ -225,6 +235,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/ayarlar'
+    | '/kvkk'
     | '/notion-debug'
     | '/notion-health'
     | '/notion-schema'
@@ -247,6 +258,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/ayarlar'
+    | '/kvkk'
     | '/notion-debug'
     | '/notion-health'
     | '/notion-schema'
@@ -270,6 +282,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AyarlarRoute: typeof AyarlarRoute
+  KvkkRoute: typeof KvkkRoute
   NotionDebugRoute: typeof NotionDebugRoute
   NotionHealthRoute: typeof NotionHealthRoute
   NotionSchemaRoute: typeof NotionSchemaRoute
@@ -304,6 +317,13 @@ declare module '@tanstack/react-router' {
       path: '/ayarlar'
       fullPath: '/ayarlar'
       preLoaderRoute: typeof AyarlarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kvkk': {
+      id: '/kvkk'
+      path: '/kvkk'
+      fullPath: '/kvkk'
+      preLoaderRoute: typeof KvkkRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/notion-debug': {
@@ -438,6 +458,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AyarlarRoute: AyarlarRoute,
+  KvkkRoute: KvkkRoute,
   NotionDebugRoute: NotionDebugRoute,
   NotionHealthRoute: NotionHealthRoute,
   NotionSchemaRoute: NotionSchemaRoute,

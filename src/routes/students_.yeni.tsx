@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useState, FormEvent } from "react";
+import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell/AppShell";
 import { getStudentFormOptions, createStudent, type StudentFormOptions } from "@/lib/students/create.server";
 import { Icon } from "@/components/icon";
@@ -24,6 +25,7 @@ function YeniOgrenciPage() {
   const formOptions = Route.useLoaderData() as StudentFormOptions;
   const router = useRouter();
 
+  const [kvkkInformed, setKvkkInformed] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     studentId: "",
@@ -73,6 +75,7 @@ function YeniOgrenciPage() {
       };
 
       const result = await createStudent({ data: payload });
+      if (result.warning) toast.warning(result.warning);
       await router.invalidate();
       await router.navigate({ to: "/students/$studentId", params: { studentId: result.id } });
     } catch (err) {
@@ -317,6 +320,11 @@ function YeniOgrenciPage() {
             </div>
           </section>
 
+          <label className="flex items-start gap-2 text-xs text-secondary">
+            <input type="checkbox" checked={kvkkInformed} onChange={(e) => setKvkkInformed(e.target.checked)} className="mt-0.5" />
+            <span>Veli, <Link to="/kvkk" target="_blank" className="underline">KVKK aydınlatma metni</Link> hakkında bilgilendirildi.</span>
+          </label>
+
           <div className="flex justify-end gap-3">
             <Link
               to="/students"
@@ -327,7 +335,7 @@ function YeniOgrenciPage() {
             </Link>
             <button
               type="submit"
-              disabled={isSubmitting || !formData.name.trim().length}
+              disabled={isSubmitting || !formData.name.trim().length || !kvkkInformed}
               className={cn(
                 "rounded-lg px-6 py-2.5 text-sm font-mono font-semibold uppercase tracking-wide transition-opacity",
                 "bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed",

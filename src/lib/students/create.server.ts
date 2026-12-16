@@ -162,7 +162,7 @@ export const createStudent = createServerFn({ method: "POST" })
       parent,
     };
   })
-  .handler(async ({ data }): Promise<{ id: string }> => {
+  .handler(async ({ data }): Promise<{ id: string; warning: string | null }> => {
     const user = await getCurrentUser();
 
     if (!user.signedIn || (user.role !== "admin" && user.role !== "coach")) {
@@ -237,6 +237,7 @@ export const createStudent = createServerFn({ method: "POST" })
       throw new Error("Öğrenci Notion'a kaydedilemedi: bilinmeyen hata");
     }
 
+    let warning: string | null = null;
     if (data.parent) {
       const parentsRelationProp = props["Parents"];
       let parentsDataSourceId: string | undefined;
@@ -290,13 +291,15 @@ export const createStudent = createServerFn({ method: "POST" })
               Parents: { relation: [{ id: parentPageId }] },
             },
           });
-        } catch {
+        } catch (error) {
+          console.error("[notion] veli bağlantısı kurulamadı:", error);
+          warning = "Öğrenci ve veli kaydedildi ama birbirine bağlanamadı. Öğrenci kaydında veliyi kontrol edin.";
         }
       }
     }
 
     invalidateNotionCache();
-    return { id: studentPageId };
+    return { id: studentPageId, warning };
   });
 
 export type { CreateStudentInput };

@@ -89,7 +89,7 @@ async function writeBody(pageId: string, sections: ReportSections): Promise<void
     cursor = resp.next_cursor ?? undefined;
   } while (cursor);
   for (const id of toDelete) {
-    try { await client.blocks.delete({ block_id: id }); } catch {}
+    await client.blocks.delete({ block_id: id });
   }
   const blocks = sectionsToBlocks(sections);
   for (let i = 0; i < blocks.length; i += 100) {
