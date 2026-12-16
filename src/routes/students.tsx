@@ -92,16 +92,24 @@ function StudentsPage() {
   return (
     <AppShell>
       <div className="space-y-6">
-        <header>
-          <p className="text-xs font-mono uppercase tracking-[0.18em] text-on-surface-variant">
-            Öğrenci Yönetimi
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold text-on-surface">
-            Öğrenciler
-          </h1>
-          <p className="mt-2 text-sm text-on-surface-variant">
-            Koç360'tan güncel öğrenci listesi ve dikkat durumu.
-          </p>
+        <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+          <div>
+            <p className="text-xs font-mono uppercase tracking-[0.18em] text-on-surface-variant">
+              Öğrenci Yönetimi
+            </p>
+            <h1 className="mt-2 text-3xl font-semibold text-on-surface">
+              Öğrenciler
+            </h1>
+            <p className="mt-2 text-sm text-on-surface-variant">
+              Koç360'tan güncel öğrenci listesi ve dikkat durumu.
+            </p>
+          </div>
+          <Link
+            to="/students/yeni"
+            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-mono font-semibold uppercase text-primary-foreground hover:opacity-90 transition-opacity"
+          >
+            Yeni öğrenci
+          </Link>
         </header>
 
         <nav className="flex flex-wrap gap-2">
