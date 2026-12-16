@@ -165,8 +165,8 @@ export function SessionTasksPanel({
               const isAdded = addedSet.has(text);
               const isPending = pendingText === text;
               return (
-                <div key={text} className="flex items-center justify-between gap-3 px-3 py-2 bg-surface-high rounded">
-                  <span className="flex-1 min-w-0 text-sm text-on-surface break-words">{text}</span>
+                <div key={text} className="flex flex-col items-start gap-2 px-3 py-2 bg-surface-high rounded">
+                  <span className="w-full text-sm text-on-surface break-words">{text}</span>
                   {isAdded ? (
                     <span className="shrink-0 text-primary text-sm">✓ Eklendi</span>
                   ) : (
@@ -196,14 +196,14 @@ export function SessionTasksPanel({
             value={manualTitle}
             onChange={(e) => setManualTitle(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleManualAdd()}
-            className="flex-1 min-w-0 border border-outline-variant bg-surface-lowest px-3 py-2 text-sm"
+            className="basis-full min-w-0 border border-outline-variant bg-surface-lowest px-3 py-2 text-sm"
           />
           <input
             type="date"
             value={manualDueDate}
             onChange={(e) => setManualDueDate(e.target.value)}
             aria-label="Son tarih"
-            className="w-[140px] border border-outline-variant bg-surface-lowest px-3 py-2 text-sm"
+            className="flex-1 min-w-[130px] border border-outline-variant bg-surface-lowest px-3 py-2 text-sm"
           />
           <button
             type="button"
