@@ -15,6 +15,10 @@ const bottomNav = [
   { to: "/yardim", label: "Yardım", icon: "help" },
 ] as const;
 
+const adminNav = [
+  { to: "/yonetim", label: "Yönetim", icon: "admin_panel_settings" },
+] as const;
+
 export function Sidebar() {
   const { sessionUser } = useRouteContext({ from: "__root__" });
 
@@ -44,6 +48,22 @@ export function Sidebar() {
       </nav>
 
       <div className="px-3 pb-6 space-y-1">
+        {sessionUser?.signedIn && sessionUser.role === "admin" && (
+          <>
+            {adminNav.map((item) => (
+              <Link
+                key={item.label}
+                to={item.to}
+                className="w-full flex items-center gap-3 px-3 py-2 rounded text-secondary hover:bg-surface-high transition-colors"
+              >
+                <Icon name={item.icon} className="text-[20px]" />
+                <span className="text-xs font-mono font-semibold uppercase">{item.label}</span>
+              </Link>
+            ))}
+            <div className="h-px bg-outline-variant my-2" />
+          </>
+        )}
+
         {bottomNav.map((item) => (
           <Link
             key={item.label}

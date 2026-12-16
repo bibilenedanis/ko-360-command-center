@@ -19,8 +19,10 @@ import { Route as ScheduleRouteImport } from './routes/schedule'
 import { Route as StudentsRouteImport } from './routes/students'
 import { Route as YardimRouteImport } from './routes/yardim'
 import { Route as YetkisizRouteImport } from './routes/yetkisiz'
+import { Route as YonetimRouteImport } from './routes/yonetim'
 import { Route as SessionsSessionIdRouteImport } from './routes/sessions_.$sessionId'
 import { Route as SignInSplatRouteImport } from './routes/sign-in.$'
+import { Route as SignUpSplatRouteImport } from './routes/sign-up.$'
 import { Route as StudentsStudentIdRouteImport } from './routes/students_.$studentId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -73,6 +75,11 @@ const YetkisizRoute = YetkisizRouteImport.update({
   path: '/yetkisiz',
   getParentRoute: () => rootRouteImport,
 } as any)
+const YonetimRoute = YonetimRouteImport.update({
+  id: '/yonetim',
+  path: '/yonetim',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SessionsSessionIdRoute = SessionsSessionIdRouteImport.update({
   id: '/sessions_/$sessionId',
   path: '/sessions/$sessionId',
@@ -81,6 +88,11 @@ const SessionsSessionIdRoute = SessionsSessionIdRouteImport.update({
 const SignInSplatRoute = SignInSplatRouteImport.update({
   id: '/sign-in/$',
   path: '/sign-in/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignUpSplatRoute = SignUpSplatRouteImport.update({
+  id: '/sign-up/$',
+  path: '/sign-up/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StudentsStudentIdRoute = StudentsStudentIdRouteImport.update({
@@ -100,8 +112,10 @@ export interface FileRoutesByFullPath {
   '/students': typeof StudentsRoute
   '/yardim': typeof YardimRoute
   '/yetkisiz': typeof YetkisizRoute
+  '/yonetim': typeof YonetimRoute
   '/sessions/$sessionId': typeof SessionsSessionIdRoute
   '/sign-in/$': typeof SignInSplatRoute
+  '/sign-up/$': typeof SignUpSplatRoute
   '/students/$studentId': typeof StudentsStudentIdRoute
 }
 export interface FileRoutesByTo {
@@ -115,8 +129,10 @@ export interface FileRoutesByTo {
   '/students': typeof StudentsRoute
   '/yardim': typeof YardimRoute
   '/yetkisiz': typeof YetkisizRoute
+  '/yonetim': typeof YonetimRoute
   '/sessions/$sessionId': typeof SessionsSessionIdRoute
   '/sign-in/$': typeof SignInSplatRoute
+  '/sign-up/$': typeof SignUpSplatRoute
   '/students/$studentId': typeof StudentsStudentIdRoute
 }
 export interface FileRoutesById {
@@ -131,8 +147,10 @@ export interface FileRoutesById {
   '/students': typeof StudentsRoute
   '/yardim': typeof YardimRoute
   '/yetkisiz': typeof YetkisizRoute
+  '/yonetim': typeof YonetimRoute
   '/sessions_/$sessionId': typeof SessionsSessionIdRoute
   '/sign-in/$': typeof SignInSplatRoute
+  '/sign-up/$': typeof SignUpSplatRoute
   '/students_/$studentId': typeof StudentsStudentIdRoute
 }
 export interface FileRouteTypes {
@@ -148,8 +166,10 @@ export interface FileRouteTypes {
     | '/students'
     | '/yardim'
     | '/yetkisiz'
+    | '/yonetim'
     | '/sessions/$sessionId'
     | '/sign-in/$'
+    | '/sign-up/$'
     | '/students/$studentId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -163,8 +183,10 @@ export interface FileRouteTypes {
     | '/students'
     | '/yardim'
     | '/yetkisiz'
+    | '/yonetim'
     | '/sessions/$sessionId'
     | '/sign-in/$'
+    | '/sign-up/$'
     | '/students/$studentId'
   id:
     | '__root__'
@@ -178,8 +200,10 @@ export interface FileRouteTypes {
     | '/students'
     | '/yardim'
     | '/yetkisiz'
+    | '/yonetim'
     | '/sessions_/$sessionId'
     | '/sign-in/$'
+    | '/sign-up/$'
     | '/students_/$studentId'
   fileRoutesById: FileRoutesById
 }
@@ -194,8 +218,10 @@ export interface RootRouteChildren {
   StudentsRoute: typeof StudentsRoute
   YardimRoute: typeof YardimRoute
   YetkisizRoute: typeof YetkisizRoute
+  YonetimRoute: typeof YonetimRoute
   SessionsSessionIdRoute: typeof SessionsSessionIdRoute
   SignInSplatRoute: typeof SignInSplatRoute
+  SignUpSplatRoute: typeof SignUpSplatRoute
   StudentsStudentIdRoute: typeof StudentsStudentIdRoute
 }
 
@@ -271,6 +297,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof YetkisizRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/yonetim': {
+      id: '/yonetim'
+      path: '/yonetim'
+      fullPath: '/yonetim'
+      preLoaderRoute: typeof YonetimRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sessions_/$sessionId': {
       id: '/sessions_/$sessionId'
       path: '/sessions/$sessionId'
@@ -283,6 +316,13 @@ declare module '@tanstack/react-router' {
       path: '/sign-in/$'
       fullPath: '/sign-in/$'
       preLoaderRoute: typeof SignInSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-up/$': {
+      id: '/sign-up/$'
+      path: '/sign-up/$'
+      fullPath: '/sign-up/$'
+      preLoaderRoute: typeof SignUpSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/students_/$studentId': {
@@ -306,8 +346,10 @@ const rootRouteChildren: RootRouteChildren = {
   StudentsRoute: StudentsRoute,
   YardimRoute: YardimRoute,
   YetkisizRoute: YetkisizRoute,
+  YonetimRoute: YonetimRoute,
   SessionsSessionIdRoute: SessionsSessionIdRoute,
   SignInSplatRoute: SignInSplatRoute,
+  SignUpSplatRoute: SignUpSplatRoute,
   StudentsStudentIdRoute: StudentsStudentIdRoute,
 }
 export const routeTree = rootRouteImport

@@ -19,6 +19,8 @@ import {
   extractStatus,
   extractTitle,
 } from "@/lib/notion/transformers";
+import { getCurrentUser } from "@/lib/auth/session.server";
+import { filterStudentsForUser } from "@/lib/auth/scope";
 
 export interface StudentProfileRecord {
   id: string;
@@ -61,6 +63,8 @@ function belongsToStudent(page: RawNotionPage, studentId: string): boolean {
 export async function getStudentProfileData(
   studentId: string,
 ): Promise<StudentProfileData> {
+  const user = await getCurrentUser();
+
   const [
     studentsResult,
     goalsResult,
@@ -80,7 +84,7 @@ export async function getStudentProfileData(
   ]);
 
   if (!studentsResult.ok) {
-    throw new Error(`Students could not be loaded: ${studentsResult.message}`);
+    throw new Error(`Öğrenciler yüklenemedi: ${studentsResult.message}`);
   }
 
   const studentPage = studentsResult.data.find(
@@ -88,7 +92,12 @@ export async function getStudentProfileData(
   );
 
   if (!studentPage) {
-    throw new Error("Student not found.");
+    throw new Error("Öğrenci bulunamadı.");
+  }
+
+  const accessCheck = filterStudentsForUser([studentPage], user);
+  if (accessCheck.length === 0) {
+    throw new Error("Bu öğrenciye erişim yetkiniz yok.");
   }
 
   const related = (result: typeof goalsResult): RawNotionPage[] =>
@@ -108,7 +117,7 @@ export async function getStudentProfileData(
   return {
     student: {
       id: studentPage.id,
-      name: extractTitle(p, "Student") || "Unknown student",
+      name: extractTitle(p, "Student") || "Bilinmeyen öğrenci",
       studentId: extractRichText(p, "Student ID") || "—",
       educationLevel: extractSelect(p, "Education Level"),
       status: extractSelect(p, "Status") ?? extractStatus(p, "Status"),
@@ -118,7 +127,7 @@ export async function getStudentProfileData(
 
     goals: goals.map((page) => ({
       id: page.id,
-      title: extractTitle(page.properties, "Goal") || "Untitled goal",
+      title: extractTitle(page.properties, "Goal") || "Başlıksız hedef",
       status: extractSelect(page.properties, "Status"),
       date: extractDate(page.properties, "Target Date"),
       detail: extractSelect(page.properties, "Goal Type"),
@@ -127,7 +136,7 @@ export async function getStudentProfileData(
 
     sprints: sprints.map((page) => ({
       id: page.id,
-      title: extractTitle(page.properties, "Sprint") || "Untitled sprint",
+      title: extractTitle(page.properties, "Sprint") || "Başlıksız sprint",
       status: extractSelect(page.properties, "Status"),
       date: extractDate(page.properties, "End Date"),
       detail: extractRichText(page.properties, "Focus") || null,
@@ -136,33 +145,37 @@ export async function getStudentProfileData(
 
     sessions: sessions.map((page) => ({
       id: page.id,
-      title: extractTitle(page.properties, "Session") || "Untitled session",
+      title: extractTitle(page.properties, "Session") || "Başlıksız oturum",
       status: extractSelect(page.properties, "Status"),
       date: extractDate(page.properties, "Session Date"),
       detail: extractSelect(page.properties, "Session Type"),
     })),
 
-    assessments: assessments.map((page) => {
-      const score = extractNumber(page.properties, "Score");
-      const maximumScore = extractNumber(page.properties, "Maximum Score");
+    assessments: assessmentsResult.ok
+      ? assessmentsResult.data
+          .filter((page) => belongsToStudent(page, studentId))
+          .map((page) => {
+            const score = extractNumber(page.properties, "Score");
+            const maximumScore = extractNumber(page.properties, "Maximum Score");
 
-      return {
-        id: page.id,
-        title:
-          extractTitle(page.properties, "Assessment") ||
-          "Untitled assessment",
-        status: extractSelect(page.properties, "Assessment Type"),
-        date: extractDate(page.properties, "Assessment Date"),
-        detail:
-          score !== null && maximumScore !== null
-            ? `${score}/${maximumScore}`
-            : extractRichText(page.properties, "Result") || null,
-      };
-    }),
+            return {
+              id: page.id,
+              title:
+                extractTitle(page.properties, "Assessment") ||
+                "Başlıksız değerlendirme",
+              status: extractSelect(page.properties, "Assessment Type"),
+              date: extractDate(page.properties, "Assessment Date"),
+              detail:
+                score !== null && maximumScore !== null
+                  ? `${score}/${maximumScore}`
+                  : extractRichText(page.properties, "Result") || null,
+            };
+          })
+      : [],
 
     tasks: tasks.map((page) => ({
       id: page.id,
-      title: extractTitle(page.properties, "Task") || "Untitled task",
+      title: extractTitle(page.properties, "Task") || "Başlıksız görev",
       status:
         extractSelect(page.properties, "Status") ??
         extractStatus(page.properties, "Status"),
@@ -174,7 +187,7 @@ export async function getStudentProfileData(
       id: page.id,
       title:
         extractTitle(page.properties, "Recommendation") ||
-        "Untitled recommendation",
+        "Başlıksız öneri",
       status: extractSelect(page.properties, "Review Status"),
       date: extractDate(page.properties, "Generated At"),
       detail: extractSelect(page.properties, "Risk"),

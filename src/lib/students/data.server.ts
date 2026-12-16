@@ -1,6 +1,8 @@
 import { fetchStudents } from "@/lib/notion/queries.server";
 import { transformStudentToListItem } from "@/lib/notion/transformers";
 import type { StudentListItem } from "@/types/koc360";
+import { getCurrentUser } from "@/lib/auth/session.server";
+import { filterStudentsForUser } from "@/lib/auth/scope";
 
 export interface StudentsData {
   students: StudentListItem[];
@@ -14,13 +16,16 @@ function attentionRank(student: StudentListItem): number {
 }
 
 export async function getStudentsData(): Promise<StudentsData> {
+  const user = await getCurrentUser();
   const result = await fetchStudents();
 
   if (!result.ok) {
-    throw new Error(`Students could not be loaded: ${result.message}`);
+    throw new Error(`Öğrenciler yüklenemedi: ${result.message}`);
   }
 
-  const students = result.data
+  const filteredPages = filterStudentsForUser(result.data, user);
+
+  const students = filteredPages
     .map(transformStudentToListItem)
     .sort(
       (a, b) =>
