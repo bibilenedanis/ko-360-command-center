@@ -133,7 +133,7 @@ function YeniOgrenciPage() {
             search={{ filter: "all" }}
             className="inline-flex items-center gap-2 text-sm text-secondary hover:text-foreground transition-colors mb-4"
           >
-            <Icon name="chevron-left" className="h-4 w-4" />
+            <Icon name="chevron_left" className="text-[18px]" />
             Geri
           </Link>
           <h1 className="text-3xl font-extrabold tracking-tight text-foreground">Yeni öğrenci</h1>

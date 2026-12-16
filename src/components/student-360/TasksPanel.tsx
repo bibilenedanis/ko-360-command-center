@@ -3,7 +3,7 @@ import type { StudentProfileRecord } from "@/lib/students/profile.server";
 import { Icon } from "@/components/icon";
 import { cn } from "@/lib/utils";
 import { PanelHeader } from "./PanelHeader";
-import { localizeStatus, formatShortDateTR } from "@/lib/ui/labels";
+import { localizeStatus, formatShortDateTR, localizeEnum } from "@/lib/ui/labels";
 
 interface TasksPanelProps {
   items: StudentProfileRecord[];
@@ -69,7 +69,7 @@ export function TasksPanel({ items, overdueCount }: TasksPanelProps) {
                       )}
                     >
                       {overdue && dateLabel ? "Gecikmiş • " : ""}
-                      {[item.detail, !overdue ? dateLabel : null]
+                      {[localizeEnum(item.detail), !overdue ? dateLabel : null]
                         .filter(Boolean)
                         .join("  •  ")}
                     </p>

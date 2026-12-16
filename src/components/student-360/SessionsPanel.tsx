@@ -2,7 +2,7 @@ import type { StudentProfileRecord } from "@/lib/students/profile.server";
 import { Icon } from "@/components/icon";
 import { cn } from "@/lib/utils";
 import { PanelHeader } from "./PanelHeader";
-import { formatDayTR, formatMonthTR } from "@/lib/ui/labels";
+import { formatDayTR, formatMonthTR, localizeEnum } from "@/lib/ui/labels";
 import { Link } from "@tanstack/react-router";
 
 interface SessionsPanelProps {
@@ -62,7 +62,7 @@ export function SessionsPanel({ items }: SessionsPanelProps) {
                   </p>
                   {item.detail && (
                     <p className="mt-0.5 text-[11px] text-on-surface-variant">
-                      {item.detail}
+                      {localizeEnum(item.detail)}
                     </p>
                   )}
                 </div>
