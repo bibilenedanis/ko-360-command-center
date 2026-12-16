@@ -28,7 +28,7 @@ export const generateSessionBrief = createServerFn({ method: "POST" })
 
       const provider = getLLMProvider();
       const providerName = provider.providerName();
-      const model = process.env.NVIDIA_MODEL || "openai/gpt-oss-120b";
+      const model = process.env.NVIDIA_MODEL || "nvidia/nemotron-3-ultra-550b-a55b";
 
       aiLogger.logGenerationStart(providerName, model, sessionId);
       aiLogger.logProviderCall(providerName, model);
