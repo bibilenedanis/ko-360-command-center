@@ -13,6 +13,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { KvkkNotice } from "@/components/kvkk/KvkkNotice";
+import { sendClientError } from "@/lib/system/report";
 import { ClerkProvider } from "@clerk/tanstack-react-start";
 import { trTR } from "@clerk/localizations";
 import { getSessionUser } from "@/lib/auth/session";
@@ -48,6 +49,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    sendClientError(error);
   }, [error]);
 
   return (
@@ -159,6 +161,13 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient, sessionUser } = Route.useRouteContext();
+  useEffect(() => {
+    const onErr = (e: ErrorEvent) => sendClientError(e.error ?? e.message);
+    const onRej = (e: PromiseRejectionEvent) => sendClientError(e.reason);
+    window.addEventListener("error", onErr);
+    window.addEventListener("unhandledrejection", onRej);
+    return () => { window.removeEventListener("error", onErr); window.removeEventListener("unhandledrejection", onRej); };
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

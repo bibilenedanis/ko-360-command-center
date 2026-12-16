@@ -100,7 +100,7 @@ function RaporPage() {
       }
       const res = await setReportStatus({ data: { reportId: report.id, status: newStatus } });
       if (newStatus === "Ready") toast.success("Rapor onaylandı.");
-      else if (newStatus === "Shared") toast.success("Rapor paylaşıma açıldı.");
+      else if (newStatus === "Shared") toast.success(res.mailed ? `Rapor paylaşıma açıldı, veliye e-posta gitti (${res.mailed}).` : "Rapor paylaşıma açıldı.");
       else if (newStatus === "Draft") toast.success("Rapor taslağa alındı.");
       router.invalidate();
     } catch (err: any) {
