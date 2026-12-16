@@ -1,3 +1,4 @@
+import { SprintStatusSelect } from "./actions";
 import type { StudentProfileRecord } from "@/lib/students/profile.server";
 import { Icon } from "@/components/icon";
 import { cn } from "@/lib/utils";
@@ -42,11 +43,7 @@ export function SprintPanel({ items }: SprintPanelProps) {
                     </p>
                   )}
                 </div>
-                {item.status && (
-                  <span className="shrink-0 bg-primary px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider text-on-primary">
-                    {localizeStatus(item.status)}
-                  </span>
-                )}
+                <SprintStatusSelect sprintId={item.id} value={item.status} />
               </div>
               {item.date && (
                 <p className="mt-2 pl-6 text-xs font-mono text-on-surface-variant">
@@ -62,11 +59,7 @@ export function SprintPanel({ items }: SprintPanelProps) {
             >
               <div className="flex items-start justify-between gap-4">
                 <p className="font-medium text-on-surface">{item.title}</p>
-                {item.status && (
-                  <span className="shrink-0 border border-outline-variant bg-surface-high px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-on-surface">
-                    {localizeStatus(item.status)}
-                  </span>
-                )}
+                <SprintStatusSelect sprintId={item.id} value={item.status} />
               </div>
               {(item.detail || item.date) && (
                 <p className="mt-1.5 text-xs text-on-surface-variant">

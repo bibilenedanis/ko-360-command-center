@@ -1,3 +1,4 @@
+import { AIReviewActions } from "./actions";
 import type { StudentProfileRecord } from "@/lib/students/profile.server";
 import { Icon } from "@/components/icon";
 import { cn } from "@/lib/utils";
@@ -96,6 +97,11 @@ export function AIRecommendationsPanel({
                     )}
                   </div>
                 </div>
+                {pending && (
+                  <div className="mt-3 pl-6">
+                    <AIReviewActions recommendationId={item.id} title={item.title} />
+                  </div>
+                )}
                 {item.date && (
                   <p className="mt-1.5 pl-6 text-[11px] font-mono text-on-surface-variant">
                     Oluşturuldu: {formatShortDateTR(item.date)}

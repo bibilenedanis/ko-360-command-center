@@ -21,6 +21,7 @@ import { generateSessionBrief, SessionBriefValidationError } from "@/lib/session
 import { getLatestSessionBrief } from "@/lib/sessions/repository.server";
 import type { SessionBriefRecord } from "@/lib/sessions/repository.server";
 import { mapSessionBriefToDisplayData } from "@/lib/sessions/mapper";
+import { SessionStatusSelect } from "@/components/student-360/actions";
 
 const loadSessionWorkspace = createServerFn({ method: "GET" })
   .validator((data: unknown) => {
@@ -91,6 +92,11 @@ type SessionLoaderData =
 function SessionWorkspacePage() {
   const result = Route.useLoaderData() as SessionLoaderData;
 
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [currentBrief, setCurrentBrief] = useState<SessionBriefRecord | null>(
+    (result as any).latestBrief ?? null,
+  );
+
   if (!result.ok) {
     return (
       <AppShell>
@@ -99,11 +105,9 @@ function SessionWorkspacePage() {
     );
   }
 
-  const { session, profile, context } = result.data;
+  const { session, profile, context } = (result as any).data as { session: any; profile: any; context: any };
   const { student, summary } = profile;
 
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [currentBrief, setCurrentBrief] = useState<SessionBriefRecord | null>(result.latestBrief);
 
   const handleGenerateBrief = async () => {
     setIsGenerating(true);
@@ -146,6 +150,13 @@ function SessionWorkspacePage() {
         />
 
         <CoachingFlowStrip activeStep="session" />
+
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-on-surface-variant">
+            Görüşme durumu
+          </span>
+          <SessionStatusSelect sessionId={session.id} value={session.status} />
+        </div>
 
         <AIBriefingPanel
           data={result.data}

@@ -6,6 +6,7 @@ const topNav = [
   { to: "/", label: "Kontrol Merkezi" },
   { to: "/students", label: "Öğrenciler" },
   { to: "/schedule", label: "Takvim" },
+  { to: "/raporlar", label: "Raporlar" },
 ] as const;
 
 interface TopNavigationProps {

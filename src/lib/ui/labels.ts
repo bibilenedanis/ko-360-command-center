@@ -155,6 +155,10 @@ export function localizeSignalText(input: string | null | undefined): string {
       tr: (n) => `${n} risk altındaki hedef`,
     },
     {
+      re: /(\d+)\s+overdue\s+goal(?:\(s\)|s)?/gi,
+      tr: (n) => `${n} gecikmiş hedef`,
+    },
+    {
       re: /(\d+)\s+overdue\s+task(?:\(s\)|s)?/gi,
       tr: (n) => `${n} gecikmiş görev`,
     },

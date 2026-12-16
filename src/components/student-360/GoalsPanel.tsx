@@ -1,3 +1,4 @@
+import { GoalStatusSelect } from "./actions";
 import type { StudentProfileRecord } from "@/lib/students/profile.server";
 import { PanelHeader } from "./PanelHeader";
 import { localizeStatus } from "@/lib/ui/labels";
@@ -19,11 +20,7 @@ export function GoalsPanel({ items }: GoalsPanelProps) {
                 <p className="font-medium leading-snug text-on-surface">
                   {item.title}
                 </p>
-                {item.status && (
-                  <span className="shrink-0 border border-outline-variant bg-surface-high px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-on-surface">
-                    {localizeStatus(item.status)}
-                  </span>
-                )}
+                <GoalStatusSelect goalId={item.id} value={item.status} />
               </div>
               {(item.detail || item.date) && (
                 <p className="mt-1.5 text-xs text-on-surface-variant">

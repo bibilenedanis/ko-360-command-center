@@ -8,6 +8,7 @@ const primaryNav = [
   { to: "/", label: "Kontrol Merkezi", icon: "dashboard" },
   { to: "/students", label: "Öğrenciler", icon: "group" },
   { to: "/schedule", label: "Takvim", icon: "event_note" },
+  { to: "/raporlar", label: "Raporlar", icon: "description" },
 ] as const;
 
 const bottomNav = [

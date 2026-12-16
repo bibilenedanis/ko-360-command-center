@@ -37,6 +37,7 @@ export function ReportHeader({
         <div>
           <Link
             to="/students"
+            search={{ filter: "all" }}
             className="mb-2 inline-flex items-center gap-1 text-[11px] font-mono font-semibold uppercase tracking-wider text-on-surface-variant transition-opacity hover:opacity-70"
           >
             <Icon name="arrow_back" className="text-[14px]" />

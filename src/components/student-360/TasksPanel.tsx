@@ -1,3 +1,4 @@
+import { TaskCompleteButton, TaskStatusSelect } from "./actions";
 import type { StudentProfileRecord } from "@/lib/students/profile.server";
 import { Icon } from "@/components/icon";
 import { cn } from "@/lib/utils";
@@ -49,14 +50,7 @@ export function TasksPanel({ items, overdueCount }: TasksPanelProps) {
                 key={item.id}
                 className={cn("flex items-center gap-3 px-5 py-3.5", overdue && "bg-destructive/5")}
               >
-                <Icon
-                  name={overdue ? "warning" : "radio_button_unchecked"}
-                  filled={overdue}
-                  className={cn(
-                    "shrink-0 text-[18px]",
-                    overdue ? "text-destructive" : "text-on-surface-variant",
-                  )}
-                />
+                <TaskCompleteButton taskId={item.id} done={false} />
                 <div className="min-w-0 flex-1">
                   <p
                     className={cn(
@@ -80,18 +74,7 @@ export function TasksPanel({ items, overdueCount }: TasksPanelProps) {
                     </p>
                   )}
                 </div>
-                {item.status && (
-                  <span
-                    className={cn(
-                      "shrink-0 border px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider",
-                      overdue
-                        ? "border-destructive/40 bg-destructive/10 text-destructive"
-                        : "border-outline-variant bg-surface-high text-on-surface",
-                    )}
-                  >
-                    {localizeStatus(item.status)}
-                  </span>
-                )}
+                <TaskStatusSelect taskId={item.id} value={item.status} />
               </div>
             );
           })}
@@ -100,18 +83,11 @@ export function TasksPanel({ items, overdueCount }: TasksPanelProps) {
               key={item.id}
               className="flex items-center gap-3 px-5 py-3.5 opacity-50"
             >
-              <Icon
-                name="check_circle"
-                className="shrink-0 text-[18px] text-on-surface-variant"
-              />
+              <TaskCompleteButton taskId={item.id} done />
               <p className="flex-1 text-sm text-on-surface line-through decoration-on-surface-variant/40">
                 {item.title}
               </p>
-              {item.status && (
-                <span className="shrink-0 border border-outline-variant bg-surface-high px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-on-surface">
-                  {localizeStatus(item.status)}
-                </span>
-              )}
+              <TaskStatusSelect taskId={item.id} value={item.status} />
             </div>
           ))}
         </div>
