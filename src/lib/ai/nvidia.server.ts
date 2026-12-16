@@ -17,8 +17,11 @@ export class NvidiaProvider implements LLMProvider {
   }
 
   async generate(promptDocument: PromptDocument): Promise<PromptOutput> {
-    const response = await fetch(NVIDIA_API_URL, {
+    let response: Response;
+    try {
+    response = await fetch(NVIDIA_API_URL, {
       method: "POST",
+      signal: AbortSignal.timeout(90_000),
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${this.config.apiKey}`,
@@ -40,6 +43,13 @@ export class NvidiaProvider implements LLMProvider {
         response_format: { type: "json_object" },
       }),
     });
+    } catch (e) {
+      const name = (e as { name?: string })?.name;
+      if (name === "TimeoutError" || name === "AbortError") {
+        throw new Error("AI servisi 90 saniyede yanıt vermedi. Lütfen biraz sonra tekrar deneyin.");
+      }
+      throw e;
+    }
 
     if (!response.ok) {
       const errorText = await response.text();
