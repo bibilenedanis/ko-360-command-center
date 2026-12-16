@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getCurrentUser, type SessionUser } from "@/lib/auth/session.server";
-import { getStudentProfileData } from "@/lib/students/profile.server";
+import { loadStudentProfile } from "@/lib/students/profile.server";
 import { createNotionClient } from "@/lib/notion/client.server";
 import { getNotionConfig } from "@/lib/notion/config.server";
 import { invalidateNotionCache, resolveDataSourceId, type RawNotionPage } from "@/lib/notion/queries.server";
@@ -28,8 +28,8 @@ function daysAgo(n: number): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(d);
 }
 
-async function studentSummary(studentId: string) {
-  const profile = await getStudentProfileData(studentId);
+async function studentSummary(studentId: string, user: SessionUser) {
+  const profile = await loadStudentProfile(studentId, user);
   const today = todayIstanbul();
   const done = (s: string | null) => s === "Done" || s === "Completed";
   const tasks = profile.tasks.map((t) => ({ ...t, done: done(t.status), overdue: !done(t.status) && !!t.date && t.date.slice(0, 10) < today }));
@@ -59,7 +59,7 @@ async function studentSummary(studentId: string) {
 
 export const getStudentPortal = createServerFn({ method: "GET" }).handler(async () => {
   const user = await requirePortal("student");
-  const summary = await studentSummary(user.studentIds[0]);
+  const summary = await studentSummary(user.studentIds[0], user);
   return { userName: user.name, ...summary };
 });
 
@@ -68,7 +68,7 @@ export const getParentPortal = createServerFn({ method: "GET" }).handler(async (
   const reports = await queryAllReports().catch(() => [] as RawNotionPage[]);
   const children = await Promise.all(
     user.studentIds.map(async (sid) => {
-      const s = await studentSummary(sid);
+      const s = await studentSummary(sid, user);
       const shared = reports
         .filter((r) => extractSelect(r.properties, "Status") === "Shared" && extractRelationIds(r.properties, "Student").some((id) => sameId(id, sid)))
         .map((r) => ({
