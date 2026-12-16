@@ -7,7 +7,7 @@ export function getLLMProvider(): LLMProvider {
   switch (providerName) {
     case "nvidia": {
       const apiKey = process.env.NVIDIA_API_KEY;
-      const model = process.env.NVIDIA_MODEL || "openai/gpt-oss-120b";
+      const model = process.env.NVIDIA_MODEL || "nvidia/nemotron-3-ultra-550b-a55b";
 
       if (!apiKey) {
         throw new Error("NVIDIA_API_KEY environment variable is not set");
