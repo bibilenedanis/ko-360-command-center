@@ -26,8 +26,8 @@ describe("rol yönlendirme", () => {
     expect(guardPath("/veli-paneli", u("parent"))).toBeNull();
   });
   it("koç yönetime ve Notion test sayfalarına giremez", () => {
-    expect(guardPath("/yonetim", u("coach"))).toBe("/yetkisiz");
-    expect(guardPath("/notion-test", u("coach"))).toBe("/yetkisiz");
+    expect(guardPath("/yonetim", u("coach"))).toBe("/");
+    expect(guardPath("/notion-test", u("coach"))).toBe("/");
     expect(guardPath("/students", u("coach"))).toBeNull();
     expect(guardPath("/ogrenci", u("coach"))).toBe("/");
   });

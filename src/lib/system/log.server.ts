@@ -44,6 +44,7 @@ export async function writeSystemLog(e: Entry): Promise<void> {
 export async function logError(error: unknown, path?: string): Promise<void> {
   const msg = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
   const stack = error instanceof Error ? error.stack : undefined;
+  if (/erişim yetkiniz yok|Oturum açmanız gerekiyor/i.test(msg)) return; // beklenen yetki reddi, hata değil
   await writeSystemLog({ type: "Error", name: msg.slice(0, 200), detail: stack ?? msg, path });
 }
 
