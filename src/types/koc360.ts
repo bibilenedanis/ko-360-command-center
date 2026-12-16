@@ -11,6 +11,7 @@ export interface PriorityItem {
   category: PriorityCategory;
   title: string;
   description: string;
+  studentId?: string;
 }
 
 export type AttentionStatus = "DECLINING" | "DEADLINE" | "MISSING DATA";
@@ -25,12 +26,14 @@ export interface AttentionItem {
   level: StudentLevel;
 }
 
-export type QuickActionIcon = "edit_note" | "groups" | "archive";
+export type QuickActionIcon = "edit_note" | "groups" | "archive" | "person_add" | "calendar_month";
 
 export interface QuickAction {
   id: string;
   label: string;
   icon: QuickActionIcon;
+  /** Uygulama içi bağlantı (ör. /raporlar?yeni=1) */
+  to?: string;
 }
 
 export type StudentAttentionStatus = "Critical" | "Attention" | "On Track";

@@ -48,7 +48,8 @@ export function TasksPanel({ items, overdueCount }: TasksPanelProps) {
             return (
               <div
                 key={item.id}
-                className={cn("flex items-center gap-3 px-5 py-3.5", overdue && "bg-destructive/5")}
+                id={`gorev-${item.id}`}
+                className={cn("flex items-center gap-3 px-5 py-3.5 scroll-mt-24 target:ring-2 target:ring-primary target:ring-inset", overdue && "bg-destructive/5")}
               >
                 <TaskCompleteButton taskId={item.id} done={false} />
                 <div className="min-w-0 flex-1">
@@ -81,7 +82,8 @@ export function TasksPanel({ items, overdueCount }: TasksPanelProps) {
           {done.map((item) => (
             <div
               key={item.id}
-              className="flex items-center gap-3 px-5 py-3.5 opacity-50"
+              id={`gorev-${item.id}`}
+              className="flex items-center gap-3 px-5 py-3.5 opacity-50 scroll-mt-24"
             >
               <TaskCompleteButton taskId={item.id} done />
               <p className="flex-1 text-sm text-on-surface line-through decoration-on-surface-variant/40">

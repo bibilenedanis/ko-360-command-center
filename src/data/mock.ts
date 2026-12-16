@@ -68,7 +68,7 @@ export const attentionItems: AttentionItem[] = [
 export const flaggedStudentsCount = 14;
 
 export const quickActions: QuickAction[] = [
-  { id: "q1", label: "Öğrenci raporu taslağı", icon: "edit_note" },
-  { id: "q2", label: "Veli görüşmesi talep et", icon: "groups" },
-  { id: "q3", label: "Tamamlanan hedefleri arşivle", icon: "archive" },
+  { id: "q1", label: "Öğrenci raporu taslağı", icon: "edit_note", to: "/raporlar?yeni=1" },
+  { id: "q2", label: "Yeni öğrenci ekle", icon: "person_add", to: "/students/yeni" },
+  { id: "q3", label: "Takvimi aç", icon: "calendar_month", to: "/schedule" },
 ];

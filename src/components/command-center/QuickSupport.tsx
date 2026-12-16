@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Icon } from "@/components/icon";
 import type { QuickAction } from "@/types/koc360";
 
@@ -13,14 +14,15 @@ export function QuickSupport({ actions }: Props) {
       </h3>
       <div className="space-y-2">
         {actions.map((action) => (
-          <button
+          <Link
             key={action.id}
-            type="button"
+            to={(action.to ?? "/").split("?")[0] as any}
+            search={(action.to?.includes("?") ? Object.fromEntries(new URLSearchParams(action.to.split("?")[1])) : undefined) as any}
             className="w-full text-left p-4 border border-outline-variant bg-surface hover:bg-surface-high flex justify-between items-center transition-colors rounded"
           >
             <span className="text-base text-primary">{action.label}</span>
             <Icon name={action.icon} className="text-[18px] text-secondary" />
-          </button>
+          </Link>
         ))}
       </div>
     </section>

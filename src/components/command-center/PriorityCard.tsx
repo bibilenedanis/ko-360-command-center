@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Icon } from "@/components/icon";
 import type { PriorityItem } from "@/types/koc360";
 import { cn } from "@/lib/utils";
@@ -10,11 +11,9 @@ interface Props {
 export function PriorityCard({ item }: Props) {
   const isCritical = item.category === "CRITICAL";
 
-  return (
-    <button
-      type="button"
-      className="group text-left bg-surface-lowest border border-outline-variant p-6 rounded hover:border-primary transition-colors cursor-pointer"
-    >
+  const cls ="group text-left bg-surface-lowest border border-outline-variant p-6 rounded hover:border-primary transition-colors cursor-pointer block";
+  const inner = (
+    <>
       <div className="flex justify-between items-start mb-6">
         <span
           className={cn(
@@ -33,6 +32,12 @@ export function PriorityCard({ item }: Props) {
       </div>
       <h3 className="text-lg font-semibold text-primary mb-1">{item.title}</h3>
       <p className="text-secondary text-sm leading-relaxed">{item.description}</p>
-    </button>
+    </>
+  );
+  if (!item.studentId) return <div className={cls}>{inner}</div>;
+  return (
+    <Link to="/students/$studentId" params={{ studentId: item.studentId }} search={{ sekme: "hedefler" } as any} hash={`gorev-${item.id}`} className={cls}>
+      {inner}
+    </Link>
   );
 }
