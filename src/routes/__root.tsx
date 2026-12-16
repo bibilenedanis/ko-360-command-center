@@ -47,19 +47,21 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
+  const msg = error instanceof Error ? error.message : String(error ?? "");
+  const denied = /yetki|bulunamadı|Oturum/i.test(msg);
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
-    sendClientError(error);
-  }, [error]);
+    if (!denied) sendClientError(error);
+  }, [error, denied]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          Bu sayfa yüklenemedi
+          {denied ? "Bu kayda erişemiyorsun" : "Bu sayfa yüklenemedi"}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Sunucuda bir hata oluştu. Sayfayı yenilemeyi deneyin veya ana sayfaya dönün.
+          {denied ? msg : "Sunucuda bir hata oluştu. Sayfayı yenilemeyi deneyin veya ana sayfaya dönün."}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button

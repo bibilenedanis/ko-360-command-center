@@ -14,6 +14,6 @@ export function guardPath(path: string, user: SessionUser): string | null {
   if (user.role === "parent") return path.startsWith("/veli-paneli") ? null : "/veli-paneli";
   if (user.role !== "admin" && user.role !== "coach") return "/yetkisiz";
   if (path.startsWith("/ogrenci") || path.startsWith("/veli-paneli")) return "/";
-  if ((path.startsWith("/notion-") || path.startsWith("/yonetim")) && user.role !== "admin") return "/yetkisiz";
+  if ((path.startsWith("/notion-") || path.startsWith("/yonetim")) && user.role !== "admin") return "/";
   return null;
 }
