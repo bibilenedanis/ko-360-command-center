@@ -25,6 +25,7 @@ function YeniOgrenciPage() {
   const formOptions = Route.useLoaderData() as StudentFormOptions;
   const router = useRouter();
 
+  const [kvkkInformed, setKvkkInformed] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     studentId: "",
@@ -319,6 +320,11 @@ function YeniOgrenciPage() {
             </div>
           </section>
 
+          <label className="flex items-start gap-2 text-xs text-secondary">
+            <input type="checkbox" checked={kvkkInformed} onChange={(e) => setKvkkInformed(e.target.checked)} className="mt-0.5" />
+            <span>Veli, <Link to="/kvkk" target="_blank" className="underline">KVKK aydınlatma metni</Link> hakkında bilgilendirildi.</span>
+          </label>
+
           <div className="flex justify-end gap-3">
             <Link
               to="/students"
@@ -329,7 +335,7 @@ function YeniOgrenciPage() {
             </Link>
             <button
               type="submit"
-              disabled={isSubmitting || !formData.name.trim().length}
+              disabled={isSubmitting || !formData.name.trim().length || !kvkkInformed}
               className={cn(
                 "rounded-lg px-6 py-2.5 text-sm font-mono font-semibold uppercase tracking-wide transition-opacity",
                 "bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed",

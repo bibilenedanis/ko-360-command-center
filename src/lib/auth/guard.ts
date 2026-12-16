@@ -1,6 +1,6 @@
 import type { SessionUser } from "@/lib/auth/session";
 
-export const PUBLIC_PATHS = ["/sign-in", "/sign-up", "/yetkisiz", "/veli/"];
+export const PUBLIC_PATHS = ["/sign-in", "/sign-up", "/yetkisiz", "/veli/", "/kvkk"];
 
 export function isPublicPath(path: string): boolean {
   return PUBLIC_PATHS.some((p) => path.startsWith(p));

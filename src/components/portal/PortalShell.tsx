@@ -1,3 +1,4 @@
+import { KvkkFooterLink } from "@/components/kvkk/KvkkNotice";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { UserButton } from "@clerk/tanstack-react-start";
@@ -20,6 +21,7 @@ export function PortalShell({ title, userName, children }: { title: string; user
         </div>
       </header>
       <main className="mx-auto max-w-3xl space-y-5 px-4 py-5">{children}</main>
+      <KvkkFooterLink />
     </div>
   );
 }

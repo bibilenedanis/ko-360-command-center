@@ -12,6 +12,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
+import { KvkkNotice } from "@/components/kvkk/KvkkNotice";
 import { ClerkProvider } from "@clerk/tanstack-react-start";
 import { trTR } from "@clerk/localizations";
 import { getSessionUser } from "@/lib/auth/session";
@@ -157,11 +158,12 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
-  const { queryClient } = Route.useRouteContext();
+  const { queryClient, sessionUser } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
       <Outlet />
+      <KvkkNotice user={sessionUser} />
     </QueryClientProvider>
   );
 }

@@ -11,6 +11,8 @@ export type SessionUser =
       email: string;
       /** Öğrenci/veli hesabının bağlı olduğu öğrenci kayıtları (Clerk publicMetadata.studentIds). */
       studentIds: string[];
+      /** KVKK aydınlatma metnini onayladı mı (Clerk publicMetadata.kvkk). */
+      kvkkAccepted: boolean;
     };
 
 const USER_CACHE_TTL_MS = 60_000;
@@ -48,7 +50,10 @@ export async function getCurrentUser(): Promise<SessionUser> {
     ? meta.studentIds.filter((x): x is string => typeof x === "string")
     : typeof meta.studentId === "string" ? [meta.studentId] : [];
 
-  const value: SessionUser = { signedIn: true, userId, role, name, email, studentIds };
+  const kvkk = (user.publicMetadata as { kvkk?: { at?: unknown } }).kvkk;
+  const kvkkAccepted = typeof kvkk?.at === "string";
+
+  const value: SessionUser = { signedIn: true, userId, role, name, email, studentIds, kvkkAccepted };
   userCache.set(userId, { at: Date.now(), value });
   return value;
 }
