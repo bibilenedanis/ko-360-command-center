@@ -35,7 +35,7 @@ function notion() {
   return res.client;
 }
 
-async function queryAllReports(): Promise<RawNotionPage[]> {
+export async function queryAllReports(): Promise<RawNotionPage[]> {
   const dsId = await getReportsDataSourceId();
   const client = notion();
   const all: RawNotionPage[] = [];
@@ -140,7 +140,7 @@ function toItem(page: RawNotionPage, studentNames: Map<string, string>) {
   };
 }
 
-function shareToken(reportId: string): string {
+export function shareToken(reportId: string): string {
   const secret = process.env.CLERK_SECRET_KEY ?? "koc360";
   const hmac = createHmac("sha256", secret);
   hmac.update("report:" + reportId.replace(/-/g, ""));

@@ -33,6 +33,11 @@ export function filterStudentsForUser(pages: RawNotionPage[], user: SessionUser)
     return pages.filter((page) => getCoachEmail(page) === coachEmail);
   }
 
+  if (user.role === "student" || user.role === "parent") {
+    const own = new Set((user.studentIds ?? []).map((id) => id.replace(/-/g, "")));
+    return pages.filter((page) => own.has(page.id.replace(/-/g, "")));
+  }
+
   return [];
 }
 

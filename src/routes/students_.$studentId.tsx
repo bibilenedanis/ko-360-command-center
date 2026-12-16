@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { DailyLogsPanel } from "@/components/student-360/DailyLogsPanel";
+import { PortalAccessPanel } from "@/components/student-360/PortalAccessPanel";
 import { createServerFn } from "@tanstack/react-start";
 import { AppShell } from "@/components/app-shell/AppShell";
 import { StudentHeader } from "@/components/student-360/StudentHeader";
@@ -108,6 +110,10 @@ function StudentProfilePage() {
               items={data.aiRecommendations}
               pendingCount={summary.pendingAIRecommendations}
             />
+            <div className="grid gap-6 lg:grid-cols-2">
+              <DailyLogsPanel items={data.dailyLogs ?? []} />
+              <PortalAccessPanel studentId={student.id} />
+            </div>
           </div>
         );
       case "gorusmeler":

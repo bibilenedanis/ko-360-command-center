@@ -9,6 +9,8 @@ export type SessionUser =
       role: Role | null;
       name: string;
       email: string;
+      /** Öğrenci/veli hesabının bağlı olduğu öğrenci kayıtları (Clerk publicMetadata.studentIds). */
+      studentIds: string[];
     };
 
 const USER_CACHE_TTL_MS = 60_000;
@@ -41,7 +43,12 @@ export async function getCurrentUser(): Promise<SessionUser> {
   const name = `${firstName} ${lastName}`.trim() || (user.primaryEmailAddress?.emailAddress ?? "Kullanıcı");
   const email = user.primaryEmailAddress?.emailAddress ?? "";
 
-  const value: SessionUser = { signedIn: true, userId, role, name, email };
+  const meta = user.publicMetadata as { studentIds?: unknown; studentId?: unknown };
+  const studentIds = Array.isArray(meta.studentIds)
+    ? meta.studentIds.filter((x): x is string => typeof x === "string")
+    : typeof meta.studentId === "string" ? [meta.studentId] : [];
+
+  const value: SessionUser = { signedIn: true, userId, role, name, email, studentIds };
   userCache.set(userId, { at: Date.now(), value });
   return value;
 }
