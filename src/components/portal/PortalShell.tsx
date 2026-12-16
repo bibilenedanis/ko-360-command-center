@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { UserButton } from "@clerk/tanstack-react-start";
 
@@ -9,7 +10,7 @@ export function PortalShell({ title, userName, children }: { title: string; user
       <header className="sticky top-0 z-10 border-b border-outline-variant bg-surface-lowest/95 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
           <div>
-            <p className="text-lg font-extrabold tracking-tight text-on-surface">Koç360</p>
+            <Link to="/" aria-label="Ana sayfa" className="hover:opacity-80"><p className="text-lg font-extrabold tracking-tight text-on-surface">Koç360</p></Link>
             <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-on-surface-variant">{title}</p>
           </div>
           <div className="flex items-center gap-3">

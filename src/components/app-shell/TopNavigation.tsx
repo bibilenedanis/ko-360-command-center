@@ -26,7 +26,7 @@ export function TopNavigation({ onMenuClick }: TopNavigationProps) {
           >
             <Icon name="menu" className="text-[24px]" />
           </button>
-          <span className="text-2xl font-extrabold tracking-tight text-primary">Koç360</span>
+          <Link to="/" aria-label="Ana sayfa" className="hover:opacity-80"><span className="text-2xl font-extrabold tracking-tight text-primary">Koç360</span></Link>
           <nav className="hidden lg:flex items-center gap-8">
             {topNav.map((item) => (
               <Link
