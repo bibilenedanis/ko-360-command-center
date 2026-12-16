@@ -181,6 +181,8 @@ function SessionWorkspacePage() {
               others={context.otherAI}
             />
             <SessionTasksPanel
+              sessionId={session.id}
+              commitments={session.commitments}
               overdue={context.overdueTasks}
               upcoming={context.upcomingTasks}
               other={context.otherTasks}
