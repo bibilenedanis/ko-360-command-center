@@ -158,6 +158,15 @@ export async function getStudentProfileData(
             const score = extractNumber(page.properties, "Score");
             const maximumScore = extractNumber(page.properties, "Maximum Score");
 
+            let progress: number | null = null;
+            if (
+              typeof score === "number" &&
+              typeof maximumScore === "number" &&
+              maximumScore > 0
+            ) {
+              progress = Math.round((score / maximumScore) * 100);
+            }
+
             return {
               id: page.id,
               title:
@@ -169,6 +178,7 @@ export async function getStudentProfileData(
                 score !== null && maximumScore !== null
                   ? `${score}/${maximumScore}`
                   : extractRichText(page.properties, "Result") || null,
+              progress,
             };
           })
       : [],
