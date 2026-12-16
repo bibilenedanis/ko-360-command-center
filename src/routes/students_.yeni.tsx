@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useState, FormEvent } from "react";
+import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell/AppShell";
 import { getStudentFormOptions, createStudent, type StudentFormOptions } from "@/lib/students/create.server";
 import { Icon } from "@/components/icon";
@@ -73,6 +74,7 @@ function YeniOgrenciPage() {
       };
 
       const result = await createStudent({ data: payload });
+      if (result.warning) toast.warning(result.warning);
       await router.invalidate();
       await router.navigate({ to: "/students/$studentId", params: { studentId: result.id } });
     } catch (err) {

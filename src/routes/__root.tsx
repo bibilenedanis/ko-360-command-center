@@ -1,3 +1,4 @@
+import { guardPath, isPublicPath } from "@/lib/auth/guard";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -123,43 +124,12 @@ export const Route = createRootRouteWithContext<{
   beforeLoad: async ({ location }): Promise<{ sessionUser?: SessionUser }> => {
     const path = location.pathname;
 
-    const publicPaths = ["/sign-in", "/sign-up", "/yetkisiz", "/veli/"];
-    const isPublic = publicPaths.some((p) => path.startsWith(p));
-
-    if (isPublic) {
-      return {};
-    }
+    if (isPublicPath(path)) return {};
 
     const sessionUser = await getSessionUserCached();
-
-    if (!sessionUser.signedIn) {
-      throw redirect({ to: "/sign-in/$", params: { _splat: "" } });
-    }
-
-    if (sessionUser.role === "student") {
-      if (!path.startsWith("/ogrenci")) throw redirect({ to: "/ogrenci" });
-      return { sessionUser };
-    }
-    if (sessionUser.role === "parent") {
-      if (!path.startsWith("/veli-paneli")) throw redirect({ to: "/veli-paneli" });
-      return { sessionUser };
-    }
-
-    if (sessionUser.role !== "admin" && sessionUser.role !== "coach") {
-      throw redirect({ to: "/yetkisiz" });
-    }
-
-    if (path.startsWith("/ogrenci") || path.startsWith("/veli-paneli")) {
-      throw redirect({ to: "/" });
-    }
-
-    if (path.startsWith("/notion-") && sessionUser.role !== "admin") {
-      throw redirect({ to: "/yetkisiz" });
-    }
-
-    if (path.startsWith("/yonetim") && sessionUser.role !== "admin") {
-      throw redirect({ to: "/yetkisiz" });
-    }
+    const target = guardPath(path, sessionUser);
+    if (target === "/sign-in") throw redirect({ to: "/sign-in/$", params: { _splat: "" } });
+    if (target) throw redirect({ to: target as any });
 
     return { sessionUser };
   },
