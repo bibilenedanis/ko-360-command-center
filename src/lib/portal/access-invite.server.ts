@@ -120,6 +120,13 @@ export const removePortalAccess = createServerFn({ method: "POST" })
       const ids = idsOf(u.publicMetadata as any).filter((id) => !sameId(id, data.studentId));
       await clerk.users.updateUserMetadata(u.id, { publicMetadata: { role, studentIds: ids } });
       invalidateUserCache(u.id);
+      // Açık oturumlar hemen kapatılır; yeniden girişte güncel yetkiyle açılır (önbellek beklenmez).
+      try {
+        const list: any = await clerk.sessions.getSessionList({ userId: u.id, status: "active" } as any);
+        for (const sess of (list.data ?? list) as any[]) await clerk.sessions.revokeSession(sess.id);
+      } catch (err) {
+        console.error("oturumlar kapatılamadı", err);
+      }
     }
     await logAudit("Portal erişimi kaldırma", data.studentId, data.userId ?? data.invitationId ?? "");
     return { ok: true };

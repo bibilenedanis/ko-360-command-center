@@ -86,6 +86,8 @@ export async function createSessionBrief(params: {
       saved = true;
     } catch (e) {
       console.error("[brief] kaydedilemedi:", (e as Error).message);
+      const { logError } = await import("@/lib/system/log.server");
+      await logError(new Error(`AI özeti Notion'a kaydedilemedi: ${(e as Error).message}`), `/sessions/${params.sessionId}`);
     }
   }
   return { ...record, saved };

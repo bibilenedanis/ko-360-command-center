@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useState, FormEvent } from "react";
+import { firstClick } from "@/lib/ui/double-submit";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell/AppShell";
 import { getStudentFormOptions, createStudent, type StudentFormOptions } from "@/lib/students/create.server";
@@ -52,6 +53,7 @@ function YeniOgrenciPage() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (isSubmitting || !firstClick("ogrenci-olustur")) return;
     setError(null);
     setIsSubmitting(true);
 

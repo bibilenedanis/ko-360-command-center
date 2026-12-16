@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
+import { firstClick } from "@/lib/ui/double-submit";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell/AppShell";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -63,6 +64,7 @@ function RaporPage() {
   }, [report.sections]);
 
   const handleSave = async () => {
+    if (saving || !firstClick("rapor-kaydet")) return;
     setSaving(true);
     try {
       await saveReport({ data: { reportId: report.id, sections } });
@@ -93,6 +95,7 @@ function RaporPage() {
   };
 
   const handleStatusChange = async (newStatus: "Draft" | "Ready" | "Shared") => {
+    if (statusAction || !firstClick("rapor-durum")) return;
     setStatusAction(newStatus === "Draft" ? "draft" : newStatus === "Ready" ? "ready" : "shared");
     try {
       if (dirty && newStatus !== "Draft") {

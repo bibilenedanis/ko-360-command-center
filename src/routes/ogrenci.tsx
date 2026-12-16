@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { firstClick } from "@/lib/ui/double-submit";
 import { toast } from "sonner";
 import { getStudentPortal, setOwnTaskDone, addDailyLog } from "@/lib/portal/portal.server";
 import { PortalShell, Card, Stat, Empty, ProgressBar, MOOD_LABELS } from "@/components/portal/PortalShell";
@@ -144,6 +145,7 @@ function TaskRow({ id, title, date, done, overdue }: { id: string; title: string
         disabled={busy}
         aria-label={local ? "Yeniden aç" : "Tamamlandı olarak işaretle"}
         onClick={async () => {
+          if (busy || !firstClick("gorev-" + id)) return;
           const next = !local;
           setLocal(next);
           setBusy(true);
@@ -181,6 +183,7 @@ function DailyLogForm({ today }: { today: string }) {
         className="grid grid-cols-2 gap-3"
         onSubmit={async (e) => {
           e.preventDefault();
+          if (busy || !firstClick("gunluk")) return;
           setBusy(true);
           try {
             await addDailyLog({ data: f });

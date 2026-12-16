@@ -1,3 +1,4 @@
 {
+  "buildCommand": "npx vitest run && npm run build",
   "crons": [{ "path": "/api/cron/gunluk", "schedule": "0 5 * * *" }]
 }

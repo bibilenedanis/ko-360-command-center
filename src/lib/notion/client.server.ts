@@ -36,6 +36,6 @@ export function createNotionClient(): NotionClientOutcome {
   }
   return {
     ok: true,
-    client: withAudit(new Client({ auth: token, timeoutMs: 10000 })),
+    client: withAudit(new Client({ auth: token, timeoutMs: 10000, retry: { maxRetries: 2, initialRetryDelayMs: 800, maxRetryDelayMs: 8000 } })),
   };
 }

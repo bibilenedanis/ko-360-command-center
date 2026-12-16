@@ -55,7 +55,13 @@ export async function sendDailyCoachDigest(): Promise<{ coaches: number; session
     byCoach.set(info.coach, list);
   }
   let total = 0;
+  const { auditExists, logAudit } = await import("@/lib/system/log.server");
+  const dayStart = new Date(`${today}T00:00:00+03:00`).toISOString();
+  const { createHash } = await import("node:crypto");
   for (const [coach, list] of byCoach) {
+    const coachKey = `${today} koc:${createHash("sha256").update(coach).digest("hex").slice(0, 12)}`;
+    // Cron iki kez tetiklenirse aynı koça aynı gün ikinci özet gitmez.
+    if (await auditExists("Günlük özet", coachKey, dayStart)) continue;
     list.sort((a, b) => a.time.localeCompare(b.time));
     total += list.length;
     const rows = list.map((x) => `<li><b>${esc(x.time)}</b> — ${esc(x.student)}${x.title ? ` · ${esc(x.title)}` : ""}</li>`).join("");
@@ -64,7 +70,7 @@ export async function sendDailyCoachDigest(): Promise<{ coaches: number; session
       `Bugün ${list.length} görüşmen var`,
       list.map((x) => `${x.time} — ${x.student} ${x.title}`).join("\n") + `\n\n${appOrigin()}/schedule`,
       layout(`Bugün ${list.length} görüşmen var`, `<ul>${rows}</ul><p><a href="${appOrigin()}/schedule">Takvimi aç</a></p>`),
-    );
+    ).then(async (ok) => { if (ok) await logAudit("Günlük özet", coachKey, `${list.length} görüşme`); });
   }
   return { coaches: byCoach.size, sessions: total };
 }

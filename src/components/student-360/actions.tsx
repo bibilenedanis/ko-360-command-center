@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -8,10 +8,12 @@ import { createGoal, updateGoalStatus, createSprint, updateSprintStatus, createT
 
 function useAction() {
   const [pending, setPending] = useState(false);
+  const lock = useRef(false); // çift tıklamada ikinci gönderimi engeller (state güncellenmeden önce de)
   const router = useRouter();
 
   const run = async (fn: () => Promise<unknown>, successMsg: string): Promise<boolean> => {
-    if (pending) return false;
+    if (lock.current) return false;
+    lock.current = true;
     setPending(true);
     try {
       await fn();
@@ -22,6 +24,7 @@ function useAction() {
       toast.error(err instanceof Error ? err.message : "İşlem başarısız.");
       return false;
     } finally {
+      lock.current = false;
       setPending(false);
     }
   };
