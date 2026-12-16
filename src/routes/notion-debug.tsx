@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
+import { requireAdmin } from "@/lib/actions/access.server";
 import { fetchStudents, fetchTasks, type RawNotionPage } from "@/lib/notion/queries.server";
 import {
   extractCheckbox,
@@ -32,6 +33,7 @@ function findByTitle(pages: RawNotionPage[], property: string, title: string) {
 }
 
 const loadNotionDebug = createServerFn({ method: "GET" }).handler(async (): Promise<NotionDebugReport> => {
+  await requireAdmin();
   const [tasks, students] = await Promise.all([fetchTasks(), fetchStudents()]);
   const errors: string[] = [];
 

@@ -1,5 +1,6 @@
 import type { AttentionItem, DailyBrief, PriorityItem, QuickAction } from "@/types/koc360";
 import { quickActions as staticQuickActions } from "@/data/mock";
+import { requireStaff } from "@/lib/actions/access.server";
 import { fetchStudents, fetchTasks, fetchAIRecommendations, type RawNotionPage } from "@/lib/notion/queries.server";
 import { buildDailyBrief, extractCheckbox, extractFormulaString, extractSelect, extractStatus, transformStudentToAttention, transformTaskToPriority } from "@/lib/notion/transformers";
 import { isNotionConfigured } from "@/lib/notion/client.server";
@@ -36,7 +37,7 @@ function attentionRank(page: RawNotionPage): number {
 }
 
 export async function getCommandCenterData(): Promise<CommandCenterData> {
-  const user = await getCurrentUser();
+  const user = await requireStaff();
   const isAdmin = user.signedIn && user.role === "admin";
 
   if (!isNotionConfigured()) return fallbackData("NOTION_TOKEN missing");

@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
+import { requireAdmin } from "@/lib/actions/access.server";
 import { testNotionConnection, type NotionConnectionReport } from "@/lib/notion/connection.server";
 
 const loadNotionHealth = createServerFn({ method: "GET" }).handler(async () => {
+  await requireAdmin();
   return await testNotionConnection();
 });
 

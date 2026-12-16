@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
+import { requireAdmin } from "@/lib/actions/access.server";
 import { fetchDatabaseSchema } from "@/lib/notion/queries.server";
 import { getNotionConfig } from "@/lib/notion/config.server";
 
@@ -17,6 +18,7 @@ type DatabaseSchema = {
 };
 
 const loadSchema = createServerFn({ method: "GET" }).handler(async () => {
+  await requireAdmin();
   const config = getNotionConfig();
 
   const databases = [

@@ -19,7 +19,7 @@ import {
   extractStatus,
   extractTitle,
 } from "@/lib/notion/transformers";
-import { getCurrentUser } from "@/lib/auth/session.server";
+import { requireStaff } from "@/lib/actions/access.server";
 import { loadDailyLogs, type DailyLog } from "@/lib/portal/daily-logs.server";
 import { filterStudentsForUser } from "@/lib/auth/scope";
 
@@ -65,7 +65,7 @@ function belongsToStudent(page: RawNotionPage, studentId: string): boolean {
 export async function getStudentProfileData(
   studentId: string,
 ): Promise<StudentProfileData> {
-  const user = await getCurrentUser();
+  const user = await requireStaff(); // öğrenci/veli Öğrenci 360 (koç notları, AI özeti) verisini alamaz
   const dailyLogsP = loadDailyLogs(studentId).catch(() => [] as DailyLog[]);
 
   const [
