@@ -15,7 +15,6 @@ import { Route as NotionDebugRouteImport } from './routes/notion-debug'
 import { Route as NotionHealthRouteImport } from './routes/notion-health'
 import { Route as NotionSchemaRouteImport } from './routes/notion-schema'
 import { Route as RaporlarRouteImport } from './routes/raporlar'
-import { Route as ReportWorkspaceRouteImport } from './routes/report-workspace'
 import { Route as ScheduleRouteImport } from './routes/schedule'
 import { Route as StudentsRouteImport } from './routes/students'
 import { Route as YardimRouteImport } from './routes/yardim'
@@ -57,11 +56,6 @@ const NotionSchemaRoute = NotionSchemaRouteImport.update({
 const RaporlarRoute = RaporlarRouteImport.update({
   id: '/raporlar',
   path: '/raporlar',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ReportWorkspaceRoute = ReportWorkspaceRouteImport.update({
-  id: '/report-workspace',
-  path: '/report-workspace',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ScheduleRoute = ScheduleRouteImport.update({
@@ -132,7 +126,6 @@ export interface FileRoutesByFullPath {
   '/notion-health': typeof NotionHealthRoute
   '/notion-schema': typeof NotionSchemaRoute
   '/raporlar': typeof RaporlarRoute
-  '/report-workspace': typeof ReportWorkspaceRoute
   '/schedule': typeof ScheduleRoute
   '/students': typeof StudentsRoute
   '/yardim': typeof YardimRoute
@@ -153,7 +146,6 @@ export interface FileRoutesByTo {
   '/notion-health': typeof NotionHealthRoute
   '/notion-schema': typeof NotionSchemaRoute
   '/raporlar': typeof RaporlarRoute
-  '/report-workspace': typeof ReportWorkspaceRoute
   '/schedule': typeof ScheduleRoute
   '/students': typeof StudentsRoute
   '/yardim': typeof YardimRoute
@@ -175,7 +167,6 @@ export interface FileRoutesById {
   '/notion-health': typeof NotionHealthRoute
   '/notion-schema': typeof NotionSchemaRoute
   '/raporlar': typeof RaporlarRoute
-  '/report-workspace': typeof ReportWorkspaceRoute
   '/schedule': typeof ScheduleRoute
   '/students': typeof StudentsRoute
   '/yardim': typeof YardimRoute
@@ -198,7 +189,6 @@ export interface FileRouteTypes {
     | '/notion-health'
     | '/notion-schema'
     | '/raporlar'
-    | '/report-workspace'
     | '/schedule'
     | '/students'
     | '/yardim'
@@ -219,7 +209,6 @@ export interface FileRouteTypes {
     | '/notion-health'
     | '/notion-schema'
     | '/raporlar'
-    | '/report-workspace'
     | '/schedule'
     | '/students'
     | '/yardim'
@@ -240,7 +229,6 @@ export interface FileRouteTypes {
     | '/notion-health'
     | '/notion-schema'
     | '/raporlar'
-    | '/report-workspace'
     | '/schedule'
     | '/students'
     | '/yardim'
@@ -262,7 +250,6 @@ export interface RootRouteChildren {
   NotionHealthRoute: typeof NotionHealthRoute
   NotionSchemaRoute: typeof NotionSchemaRoute
   RaporlarRoute: typeof RaporlarRoute
-  ReportWorkspaceRoute: typeof ReportWorkspaceRoute
   ScheduleRoute: typeof ScheduleRoute
   StudentsRoute: typeof StudentsRoute
   YardimRoute: typeof YardimRoute
@@ -319,13 +306,6 @@ declare module '@tanstack/react-router' {
       path: '/raporlar'
       fullPath: '/raporlar'
       preLoaderRoute: typeof RaporlarRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/report-workspace': {
-      id: '/report-workspace'
-      path: '/report-workspace'
-      fullPath: '/report-workspace'
-      preLoaderRoute: typeof ReportWorkspaceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/schedule': {
@@ -422,7 +402,6 @@ const rootRouteChildren: RootRouteChildren = {
   NotionHealthRoute: NotionHealthRoute,
   NotionSchemaRoute: NotionSchemaRoute,
   RaporlarRoute: RaporlarRoute,
-  ReportWorkspaceRoute: ReportWorkspaceRoute,
   ScheduleRoute: ScheduleRoute,
   StudentsRoute: StudentsRoute,
   YardimRoute: YardimRoute,

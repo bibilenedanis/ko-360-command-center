@@ -73,3 +73,8 @@ export function numberProp(n: number | undefined | null) {
 export function relationProp(ids: (string | undefined | null)[]) {
   return { relation: ids.filter((x): x is string => !!x).map((id) => ({ id })) };
 }
+
+/** Görüşme sayfası: Sessions veritabanında mı ve bağlı öğrenciye erişim var mı? */
+export async function assertSessionAccess(sessionId: string) {
+  return assertPageAccess(sessionId, process.env.NOTION_SESSIONS_DATABASE_ID);
+}

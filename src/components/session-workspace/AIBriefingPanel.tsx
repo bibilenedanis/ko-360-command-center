@@ -84,7 +84,7 @@ export function AIBriefingPanel({
         <div className="flex items-center gap-3">
           {briefData && (
             <span className="text-[10px] font-mono text-violet-600/70">
-              Oluşturulma: {new Date(briefData.generatedAt).toLocaleString("tr-TR")}
+              Oluşturulma: {new Date(briefData.generatedAt).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", dateStyle: "short", timeStyle: "short" })}
             </span>
           )}
           <button

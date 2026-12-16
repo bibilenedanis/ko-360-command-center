@@ -1,11 +1,5 @@
 import type { AttentionItem, DailyBrief, PriorityItem, QuickAction } from "@/types/koc360";
-import {
-  quickActions as mockQuickActions,
-  flaggedStudentsCount as mockFlaggedStudentsCount,
-  dailyBrief as mockDailyBrief,
-  todaysPriorities as mockTodaysPriorities,
-  attentionItems as mockAttentionItems,
-} from "@/data/mock";
+import { quickActions as staticQuickActions } from "@/data/mock";
 import { fetchStudents, fetchTasks, fetchAIRecommendations, type RawNotionPage } from "@/lib/notion/queries.server";
 import { buildDailyBrief, extractCheckbox, extractFormulaString, extractSelect, extractStatus, transformStudentToAttention, transformTaskToPriority } from "@/lib/notion/transformers";
 import { isNotionConfigured } from "@/lib/notion/client.server";
@@ -85,19 +79,23 @@ export async function getCommandCenterData(): Promise<CommandCenterData> {
     todaysPriorities: priorityPages.map(transformTaskToPriority),
     attentionItems: attentionPages.slice(0, 6).map(transformStudentToAttention),
     flaggedStudentsCount: attentionPages.length,
-    quickActions: mockQuickActions,
+    quickActions: staticQuickActions,
     source: "notion",
   };
 }
 
 function fallbackData(reason: string): CommandCenterData {
-  console.warn(`Notion unavailable — using mock fallback (${reason})`);
+  // Sahte veri gösterilmez: bağlantı yoksa boş ekran + açık uyarı.
+  console.error(`Notion unavailable (${reason})`);
   return {
-    dailyBrief: mockDailyBrief,
-    todaysPriorities: mockTodaysPriorities,
-    attentionItems: mockAttentionItems,
-    flaggedStudentsCount: mockFlaggedStudentsCount,
-    quickActions: mockQuickActions,
+    dailyBrief: {
+      greeting: "Veriler şu an yüklenemedi.",
+      body: "Notion bağlantısında bir sorun var; gösterilen sayılar yok. Birkaç dakika sonra sayfayı yenileyin, sorun sürerse yöneticinize haber verin.",
+    },
+    todaysPriorities: [],
+    attentionItems: [],
+    flaggedStudentsCount: 0,
+    quickActions: staticQuickActions,
     source: "fallback",
   };
 }
