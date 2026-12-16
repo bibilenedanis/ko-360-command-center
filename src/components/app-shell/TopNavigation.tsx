@@ -42,13 +42,14 @@ export function TopNavigation({ onMenuClick }: TopNavigationProps) {
         </div>
 
         <div className="flex items-center gap-4">
-          <button
-            type="button"
+          <Link
+            to="/schedule"
+            search={{} as any}
             aria-label="Takvim"
             className="p-2 rounded-full hover:bg-surface-high transition-colors text-primary"
           >
             <Icon name="calendar_today" className="text-[22px]" />
-          </button>
+          </Link>
           <UserButton />
         </div>
       </div>

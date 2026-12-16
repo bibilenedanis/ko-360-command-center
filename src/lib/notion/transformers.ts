@@ -46,7 +46,8 @@ export function transformTaskToPriority(page: RawNotionPage): PriorityItem {
   const due=extractDate(p,"Due Date");
   const status=extractSelect(p,"Status") ?? extractStatus(p,"Status");
   const parts=[taskType,status,due ? `Due ${due.slice(0,10)}` : null].filter(Boolean);
-  return { id: page.id, category: priorityCategory(priority, taskType), title, description: parts.join(" • ") };
+  const studentId=extractRelationIds(p,"Student")[0];
+  return { id: page.id, category: priorityCategory(priority, taskType), title, description: parts.join(" • "), studentId };
 }
 
 function attentionStatus(raw: string): AttentionStatus {

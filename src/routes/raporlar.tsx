@@ -25,6 +25,7 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 export const Route = createFileRoute("/raporlar")({
+  validateSearch: (search: Record<string, unknown>): { yeni?: number } => (search.yeni ? { yeni: 1 } : {}),
   loader: () => listReports(),
   head: () => ({ meta: [{ title: "Raporlar — Koç360" }] }),
   component: RaporlarPage,
@@ -34,7 +35,8 @@ function RaporlarPage() {
   const { items, students } = Route.useLoaderData();
   const router = useRouter();
   const [filter, setFilter] = useState<string>("all");
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const search = Route.useSearch();
+  const [sheetOpen, setSheetOpen] = useState(!!search.yeni);
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" });
   const weekAgo = new Date(Date.now() - 6 * 864e5).toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" });
   const [form, setForm] = useState({ studentId: "", reportType: "Weekly", periodStart: weekAgo, periodEnd: today });

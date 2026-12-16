@@ -5,7 +5,6 @@ import { DailyBrief } from "@/components/command-center/DailyBrief";
 import { TodaysPriorities } from "@/components/command-center/TodaysPriorities";
 import { AttentionNeeded } from "@/components/command-center/AttentionNeeded";
 import { QuickSupport } from "@/components/command-center/QuickSupport";
-import { FloatingActionButton } from "@/components/command-center/FloatingActionButton";
 import { getCommandCenterData, type CommandCenterData } from "@/lib/command-center/data.server";
 
 const loadCommandCenterData = createServerFn({ method: "GET" }).handler(async () => {
@@ -49,7 +48,6 @@ function CommandCenter() {
           <QuickSupport actions={data.quickActions} />
         </aside>
       </div>
-      <FloatingActionButton />
     </AppShell>
   );
 }
