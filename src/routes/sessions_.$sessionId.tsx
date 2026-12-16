@@ -123,7 +123,8 @@ function SessionWorkspacePage() {
         data: { sessionId: session.id },
       });
       setCurrentBrief(briefRecord);
-      toast.success("AI görüşme özeti hazır.");
+      if (briefRecord.saved === false) toast.warning("Özet hazır ama kaydedilemedi; sayfayı yenilerseniz kaybolur. Lütfen tekrar deneyin.");
+      else toast.success("AI görüşme özeti hazır ve kaydedildi.");
     } catch (error) {
       console.error("Failed to generate session brief:", error);
       if (error instanceof SessionBriefValidationError) {

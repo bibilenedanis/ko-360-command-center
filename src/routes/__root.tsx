@@ -134,8 +134,21 @@ export const Route = createRootRouteWithContext<{
       throw redirect({ to: "/sign-in/$", params: { _splat: "" } });
     }
 
+    if (sessionUser.role === "student") {
+      if (!path.startsWith("/ogrenci")) throw redirect({ to: "/ogrenci" });
+      return { sessionUser };
+    }
+    if (sessionUser.role === "parent") {
+      if (!path.startsWith("/veli-paneli")) throw redirect({ to: "/veli-paneli" });
+      return { sessionUser };
+    }
+
     if (sessionUser.role !== "admin" && sessionUser.role !== "coach") {
       throw redirect({ to: "/yetkisiz" });
+    }
+
+    if (path.startsWith("/ogrenci") || path.startsWith("/veli-paneli")) {
+      throw redirect({ to: "/" });
     }
 
     if (path.startsWith("/notion-") && sessionUser.role !== "admin") {

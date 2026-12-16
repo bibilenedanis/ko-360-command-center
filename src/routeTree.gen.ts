@@ -14,9 +14,11 @@ import { Route as AyarlarRouteImport } from './routes/ayarlar'
 import { Route as NotionDebugRouteImport } from './routes/notion-debug'
 import { Route as NotionHealthRouteImport } from './routes/notion-health'
 import { Route as NotionSchemaRouteImport } from './routes/notion-schema'
+import { Route as OgrenciRouteImport } from './routes/ogrenci'
 import { Route as RaporlarRouteImport } from './routes/raporlar'
 import { Route as ScheduleRouteImport } from './routes/schedule'
 import { Route as StudentsRouteImport } from './routes/students'
+import { Route as VeliPaneliRouteImport } from './routes/veli-paneli'
 import { Route as YardimRouteImport } from './routes/yardim'
 import { Route as YetkisizRouteImport } from './routes/yetkisiz'
 import { Route as YonetimRouteImport } from './routes/yonetim'
@@ -53,6 +55,11 @@ const NotionSchemaRoute = NotionSchemaRouteImport.update({
   path: '/notion-schema',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OgrenciRoute = OgrenciRouteImport.update({
+  id: '/ogrenci',
+  path: '/ogrenci',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RaporlarRoute = RaporlarRouteImport.update({
   id: '/raporlar',
   path: '/raporlar',
@@ -66,6 +73,11 @@ const ScheduleRoute = ScheduleRouteImport.update({
 const StudentsRoute = StudentsRouteImport.update({
   id: '/students',
   path: '/students',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VeliPaneliRoute = VeliPaneliRouteImport.update({
+  id: '/veli-paneli',
+  path: '/veli-paneli',
   getParentRoute: () => rootRouteImport,
 } as any)
 const YardimRoute = YardimRouteImport.update({
@@ -125,9 +137,11 @@ export interface FileRoutesByFullPath {
   '/notion-debug': typeof NotionDebugRoute
   '/notion-health': typeof NotionHealthRoute
   '/notion-schema': typeof NotionSchemaRoute
+  '/ogrenci': typeof OgrenciRoute
   '/raporlar': typeof RaporlarRoute
   '/schedule': typeof ScheduleRoute
   '/students': typeof StudentsRoute
+  '/veli-paneli': typeof VeliPaneliRoute
   '/yardim': typeof YardimRoute
   '/yetkisiz': typeof YetkisizRoute
   '/yonetim': typeof YonetimRoute
@@ -145,9 +159,11 @@ export interface FileRoutesByTo {
   '/notion-debug': typeof NotionDebugRoute
   '/notion-health': typeof NotionHealthRoute
   '/notion-schema': typeof NotionSchemaRoute
+  '/ogrenci': typeof OgrenciRoute
   '/raporlar': typeof RaporlarRoute
   '/schedule': typeof ScheduleRoute
   '/students': typeof StudentsRoute
+  '/veli-paneli': typeof VeliPaneliRoute
   '/yardim': typeof YardimRoute
   '/yetkisiz': typeof YetkisizRoute
   '/yonetim': typeof YonetimRoute
@@ -166,9 +182,11 @@ export interface FileRoutesById {
   '/notion-debug': typeof NotionDebugRoute
   '/notion-health': typeof NotionHealthRoute
   '/notion-schema': typeof NotionSchemaRoute
+  '/ogrenci': typeof OgrenciRoute
   '/raporlar': typeof RaporlarRoute
   '/schedule': typeof ScheduleRoute
   '/students': typeof StudentsRoute
+  '/veli-paneli': typeof VeliPaneliRoute
   '/yardim': typeof YardimRoute
   '/yetkisiz': typeof YetkisizRoute
   '/yonetim': typeof YonetimRoute
@@ -188,9 +206,11 @@ export interface FileRouteTypes {
     | '/notion-debug'
     | '/notion-health'
     | '/notion-schema'
+    | '/ogrenci'
     | '/raporlar'
     | '/schedule'
     | '/students'
+    | '/veli-paneli'
     | '/yardim'
     | '/yetkisiz'
     | '/yonetim'
@@ -208,9 +228,11 @@ export interface FileRouteTypes {
     | '/notion-debug'
     | '/notion-health'
     | '/notion-schema'
+    | '/ogrenci'
     | '/raporlar'
     | '/schedule'
     | '/students'
+    | '/veli-paneli'
     | '/yardim'
     | '/yetkisiz'
     | '/yonetim'
@@ -228,9 +250,11 @@ export interface FileRouteTypes {
     | '/notion-debug'
     | '/notion-health'
     | '/notion-schema'
+    | '/ogrenci'
     | '/raporlar'
     | '/schedule'
     | '/students'
+    | '/veli-paneli'
     | '/yardim'
     | '/yetkisiz'
     | '/yonetim'
@@ -249,9 +273,11 @@ export interface RootRouteChildren {
   NotionDebugRoute: typeof NotionDebugRoute
   NotionHealthRoute: typeof NotionHealthRoute
   NotionSchemaRoute: typeof NotionSchemaRoute
+  OgrenciRoute: typeof OgrenciRoute
   RaporlarRoute: typeof RaporlarRoute
   ScheduleRoute: typeof ScheduleRoute
   StudentsRoute: typeof StudentsRoute
+  VeliPaneliRoute: typeof VeliPaneliRoute
   YardimRoute: typeof YardimRoute
   YetkisizRoute: typeof YetkisizRoute
   YonetimRoute: typeof YonetimRoute
@@ -301,6 +327,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NotionSchemaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ogrenci': {
+      id: '/ogrenci'
+      path: '/ogrenci'
+      fullPath: '/ogrenci'
+      preLoaderRoute: typeof OgrenciRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/raporlar': {
       id: '/raporlar'
       path: '/raporlar'
@@ -320,6 +353,13 @@ declare module '@tanstack/react-router' {
       path: '/students'
       fullPath: '/students'
       preLoaderRoute: typeof StudentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/veli-paneli': {
+      id: '/veli-paneli'
+      path: '/veli-paneli'
+      fullPath: '/veli-paneli'
+      preLoaderRoute: typeof VeliPaneliRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/yardim': {
@@ -401,9 +441,11 @@ const rootRouteChildren: RootRouteChildren = {
   NotionDebugRoute: NotionDebugRoute,
   NotionHealthRoute: NotionHealthRoute,
   NotionSchemaRoute: NotionSchemaRoute,
+  OgrenciRoute: OgrenciRoute,
   RaporlarRoute: RaporlarRoute,
   ScheduleRoute: ScheduleRoute,
   StudentsRoute: StudentsRoute,
+  VeliPaneliRoute: VeliPaneliRoute,
   YardimRoute: YardimRoute,
   YetkisizRoute: YetkisizRoute,
   YonetimRoute: YonetimRoute,

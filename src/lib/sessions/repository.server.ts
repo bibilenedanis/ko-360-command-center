@@ -18,6 +18,8 @@ export interface SessionBriefRecord {
   model: string;
   confidence: number;
   generationDuration: number;
+  /** Notion'a yazılabildi mi? false ise özet yalnız bu ekranda görünür, yenileyince kaybolur. */
+  saved?: boolean;
 }
 
 const PROPERTY = "AI Brief";
@@ -74,17 +76,19 @@ export async function createSessionBrief(params: {
     generationDuration: params.generationDuration,
   };
   const c = createNotionClient();
+  let saved = false;
   if (c.ok) {
     try {
       await c.client.pages.update({
         page_id: params.sessionId,
         properties: { [PROPERTY]: { rich_text: toChunks(JSON.stringify(record)) } } as any,
       });
+      saved = true;
     } catch (e) {
       console.error("[brief] kaydedilemedi:", (e as Error).message);
     }
   }
-  return record;
+  return { ...record, saved };
 }
 
 export async function getLatestSessionBrief(sessionId: string): Promise<SessionBriefRecord | null> {

@@ -20,6 +20,7 @@ import {
   extractTitle,
 } from "@/lib/notion/transformers";
 import { getCurrentUser } from "@/lib/auth/session.server";
+import { loadDailyLogs, type DailyLog } from "@/lib/portal/daily-logs.server";
 import { filterStudentsForUser } from "@/lib/auth/scope";
 
 export interface StudentProfileRecord {
@@ -47,6 +48,7 @@ export interface StudentProfileData {
   assessments: StudentProfileRecord[];
   tasks: StudentProfileRecord[];
   aiRecommendations: StudentProfileRecord[];
+  dailyLogs: DailyLog[];
   summary: {
     openGoals: number;
     activeSprints: number;
@@ -64,6 +66,7 @@ export async function getStudentProfileData(
   studentId: string,
 ): Promise<StudentProfileData> {
   const user = await getCurrentUser();
+  const dailyLogsP = loadDailyLogs(studentId).catch(() => [] as DailyLog[]);
 
   const [
     studentsResult,
@@ -202,6 +205,8 @@ export async function getStudentProfileData(
       date: extractDate(page.properties, "Generated At"),
       detail: extractSelect(page.properties, "Risk"),
     })),
+
+    dailyLogs: await dailyLogsP,
 
     summary: {
       openGoals: goals.filter((page) =>
