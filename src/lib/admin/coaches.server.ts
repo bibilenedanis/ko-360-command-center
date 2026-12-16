@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { clerkClient } from "@clerk/tanstack-react-start/server";
 import { getRequest } from "@tanstack/react-start/server";
 import { createNotionClient } from "@/lib/notion/client.server";
-import { fetchStudents } from "@/lib/notion/queries.server";
+import { fetchStudents, invalidateNotionCache } from "@/lib/notion/queries.server";
 import { transformStudentToListItem } from "@/lib/notion/transformers";
 import { getCurrentUser } from "@/lib/auth/session.server";
 import { getCoachEmail } from "@/lib/auth/scope";
@@ -156,6 +156,7 @@ export const assignCoach = createServerFn({ method: "POST" })
           },
         },
       });
+      invalidateNotionCache();
     } catch (error) {
       if (error instanceof Error && (error.message.includes("property does not exist") || error.message.includes("validation"))) {
         throw new Error("Notion Öğrenciler tablosunda 'Koç E-posta' (E-posta tipi) alanı yok. Lütfen ekleyin.");
