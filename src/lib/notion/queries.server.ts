@@ -43,26 +43,73 @@ export async function resolveDataSourceId(databaseId: string): Promise<string> {
   return dataSourceId;
 }
 
-// Sunucu önbelleği: aynı veritabanı 60 sn içinde tekrar sorgulanmaz, eşzamanlı istekler tek sorguyu paylaşır.
-const PAGE_CACHE_TTL_MS = 60_000;
-const pageCache = new Map<string, { at: number; promise: Promise<NotionQueryOutcome<RawNotionPage[]>> }>();
+// Sunucu önbelleği (stale-while-revalidate): 60 sn taze; 10 dk'ya kadar eski veri anında döner ve
+// arka planda yenilenir. Eşzamanlı istekler tek sorguyu paylaşır.
+const PAGE_FRESH_MS = 60_000;
+const PAGE_STALE_MAX_MS = 10 * 60_000;
+type PageCacheEntry = {
+  at: number;
+  promise: Promise<NotionQueryOutcome<RawNotionPage[]>>;
+  value?: NotionQueryOutcome<RawNotionPage[]>;
+  refreshing?: boolean;
+};
+const pageCache = new Map<string, PageCacheEntry>();
 
-/** Notion'a yazma yapıldıktan sonra çağrılır; sonraki okuma taze veri getirir. */
-export function invalidateNotionCache(databaseId?: string) {
-  if (databaseId) pageCache.delete(databaseId);
-  else pageCache.clear();
+function startFetch(databaseId: string, label: string, keepValue?: NotionQueryOutcome<RawNotionPage[]>) {
+  const entry: PageCacheEntry = { at: Date.now(), promise: Promise.resolve(null as any), value: keepValue };
+  entry.promise = fetchDatabasePagesUncached(databaseId, label).then((result) => {
+    if (result.ok) {
+      entry.value = result;
+      entry.at = Date.now();
+    } else if (result.reason === "api_error" && !keepValue) {
+      pageCache.delete(databaseId);
+    }
+    entry.refreshing = false;
+    return result.ok || !keepValue ? result : keepValue;
+  });
+  return entry;
+}
+
+/**
+ * Notion'a yazma yapıldıktan sonra çağrılır. Verilen veritabanları silinir ve hemen arka planda
+ * yeniden çekilir (sonraki okuma sıcak olur). Kimlik verilmezse tüm önbellek temizlenir.
+ */
+export function invalidateNotionCache(...databaseIds: (string | undefined)[]) {
+  const ids = databaseIds.filter((x): x is string => !!x);
+  if (ids.length === 0) {
+    pageCache.clear();
+    return;
+  }
+  for (const id of ids) {
+    pageCache.delete(id);
+    const entry = startFetch(id, "Refresh");
+    pageCache.set(id, entry);
+  }
 }
 
 export function fetchDatabasePages(databaseId: string | undefined, label: string): Promise<NotionQueryOutcome<RawNotionPage[]>> {
   if (!databaseId) return fetchDatabasePagesUncached(databaseId, label);
   const hit = pageCache.get(databaseId);
-  if (hit && Date.now() - hit.at < PAGE_CACHE_TTL_MS) return hit.promise;
-  const promise = fetchDatabasePagesUncached(databaseId, label).then((result) => {
-    if (!result.ok && result.reason === "api_error") pageCache.delete(databaseId);
-    return result;
-  });
-  pageCache.set(databaseId, { at: Date.now(), promise });
-  return promise;
+  const now = Date.now();
+  if (hit) {
+    const age = now - hit.at;
+    if (age < PAGE_FRESH_MS) return hit.promise;
+    if (hit.value && hit.value.ok && age < PAGE_STALE_MAX_MS) {
+      if (!hit.refreshing) {
+        hit.refreshing = true;
+        const next = startFetch(databaseId, label, hit.value);
+        next.promise.then(() => {
+          if (next.value && next.value !== hit.value) pageCache.set(databaseId, next);
+          else hit.refreshing = false;
+        });
+      }
+      return Promise.resolve(hit.value);
+    }
+    if (!hit.value) return hit.promise; // ilk yükleme sürüyor
+  }
+  const entry = startFetch(databaseId, label);
+  pageCache.set(databaseId, entry);
+  return entry.promise;
 }
 
 async function fetchDatabasePagesUncached(databaseId: string | undefined, label: string): Promise<NotionQueryOutcome<RawNotionPage[]>> {

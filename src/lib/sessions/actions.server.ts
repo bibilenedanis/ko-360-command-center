@@ -157,7 +157,7 @@ export const createTaskFromSession = createServerFn({ method: "POST" })
         properties: notionProperties,
       } as any);
 
-      invalidateNotionCache();
+      invalidateNotionCache(getNotionConfig().tasksDatabaseId, getNotionConfig().studentsDatabaseId);
       return { id: page.id, title: data.title };
     } catch (error) {
       console.error("[notion] createTaskFromSession failed:", error);

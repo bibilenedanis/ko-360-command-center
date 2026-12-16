@@ -79,6 +79,16 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
+// Tarayıcıda oturum bilgisi 2 dk saklanır; her sayfa geçişinde sunucuya gidilmez.
+let clientUserCache: { at: number; user: SessionUser } | null = null;
+async function getSessionUserCached(): Promise<SessionUser> {
+  if (typeof window === "undefined") return getSessionUser();
+  if (clientUserCache && Date.now() - clientUserCache.at < 120_000) return clientUserCache.user;
+  const user = await getSessionUser();
+  if (user.signedIn) clientUserCache = { at: Date.now(), user };
+  return user;
+}
+
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
   sessionUser?: SessionUser;
@@ -118,7 +128,7 @@ export const Route = createRootRouteWithContext<{
       return {};
     }
 
-    const sessionUser = await getSessionUser();
+    const sessionUser = await getSessionUserCached();
 
     if (!sessionUser.signedIn) {
       throw redirect({ to: "/sign-in/$", params: { _splat: "" } });

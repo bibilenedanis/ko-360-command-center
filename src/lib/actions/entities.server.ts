@@ -55,7 +55,7 @@ async function createPage(databaseId: string | undefined, properties: Record<str
   const dsId = await resolveDataSourceId(databaseId);
   try {
     const page = await clientRes.client.pages.create({ parent: { type: "data_source_id", data_source_id: dsId }, properties } as any);
-    invalidateNotionCache();
+    invalidateNotionCache(databaseId, getNotionConfig().studentsDatabaseId);
     return { id: page.id };
   } catch (e) {
     console.error("[notion] create failed:", e);
@@ -63,12 +63,12 @@ async function createPage(databaseId: string | undefined, properties: Record<str
   }
 }
 
-async function updatePage(pageId: string, properties: Record<string, unknown>): Promise<void> {
+async function updatePage(pageId: string, properties: Record<string, unknown>, databaseId?: string): Promise<void> {
   const clientRes = createNotionClient();
   if (!clientRes.ok) throw new Error(clientRes.message);
   try {
     await clientRes.client.pages.update({ page_id: pageId, properties } as any);
-    invalidateNotionCache();
+    invalidateNotionCache(databaseId, getNotionConfig().studentsDatabaseId);
   } catch (e) {
     console.error("[notion] update failed:", e);
     throw new Error("Kayıt güncellenemedi.");
@@ -119,7 +119,7 @@ export const updateGoalStatus = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const cfg = getNotionConfig();
     await assertPageAccess(data.goalId, cfg.goalsDatabaseId);
-    await updatePage(data.goalId, { Status: selectProp(data.status) });
+    await updatePage(data.goalId, { Status: selectProp(data.status) }, cfg.goalsDatabaseId);
     return { ok: true };
   });
 
@@ -166,7 +166,7 @@ export const updateSprintStatus = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const cfg = getNotionConfig();
     await assertPageAccess(data.sprintId, cfg.sprintsDatabaseId);
-    await updatePage(data.sprintId, { Status: selectProp(data.status) });
+    await updatePage(data.sprintId, { Status: selectProp(data.status) }, cfg.sprintsDatabaseId);
     return { ok: true };
   });
 
@@ -218,7 +218,7 @@ export const updateTaskStatus = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const cfg = getNotionConfig();
     await assertPageAccess(data.taskId, cfg.tasksDatabaseId);
-    await updatePage(data.taskId, { Status: selectProp(data.status) });
+    await updatePage(data.taskId, { Status: selectProp(data.status) }, cfg.tasksDatabaseId);
     return { ok: true };
   });
 
@@ -273,7 +273,7 @@ export const reviewAIRecommendation = createServerFn({ method: "POST" })
     await updatePage(data.recommendationId, {
       "Review Status": selectProp(data.decision),
       "Reviewed At": dateProp(today),
-    });
+    }, cfg.aiRecommendationsDatabaseId);
     if (data.decision === "Accepted" && data.createTask && cfg.tasksDatabaseId) {
       let title = data.taskTitle;
       if (!title) {
@@ -341,6 +341,6 @@ export const updateSessionStatus = createServerFn({ method: "POST" })
     await assertPageAccess(data.sessionId, cfg.sessionsDatabaseId);
     const properties: Record<string, unknown> = { Status: selectProp(data.status) };
     if (data.date) properties["Session Date"] = dateProp(data.date);
-    await updatePage(data.sessionId, properties);
+    await updatePage(data.sessionId, properties, cfg.sessionsDatabaseId);
     return { ok: true };
   });

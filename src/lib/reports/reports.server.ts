@@ -318,7 +318,6 @@ export const createReport = createServerFn({ method: "POST" })
       },
       children: sectionsToBlocks(sections),
     });
-    invalidateNotionCache();
     return { id: page.id };
   });
 
@@ -376,7 +375,6 @@ export const saveReport = createServerFn({ method: "POST" })
       page_id: reportId,
       properties: { Summary: textProp(sections["Genel Değerlendirme"] || "") },
     });
-    invalidateNotionCache();
     return { ok: true };
   });
 
@@ -417,7 +415,6 @@ export const setReportStatus = createServerFn({ method: "POST" })
       page_id: reportId,
       properties: { Status: selectProp(status) },
     });
-    invalidateNotionCache();
     const shareUrlPath = status === "Shared" ? `/veli/rapor/${reportId}?t=${shareToken(reportId)}` : null;
     return { ok: true, shareUrlPath };
   });
