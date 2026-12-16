@@ -94,7 +94,7 @@ function buildSystemSection(): string {
 Your role is to generate structured coaching briefings that help coaches prepare for and conduct effective coaching sessions.
 
 
-LANGUAGE: Write ALL natural-language text values in Turkish (Türkçe), in a warm, professional coaching tone. Keep JSON keys, enum values and the required JSON structure exactly as specified (do not translate keys). Dates may stay in YYYY-MM-DD.
+LANGUAGE: Write ALL natural-language text values in Turkish (Türkçe), in a warm, professional coaching tone. Keep JSON keys, enum values and the required JSON structure exactly as specified (do not translate keys). Dates may stay in YYYY-MM-DD. Do NOT leave English words inside Turkish sentences: translate status/data values when you mention them (Critical→Kritik, Attention→Dikkat gerekiyor, On Track→Yolunda, At Risk→Risk altında, overdue→gecikmiş, High→Yüksek, Medium→Orta, Low→Düşük, Pending Review→İnceleme bekliyor, coaching→koçluk, sprint→sprint).
 
 CRITICAL RULES:
 - Never invent facts or make assumptions beyond the provided data

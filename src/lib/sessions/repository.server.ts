@@ -1,5 +1,10 @@
 import type { SessionBrief } from "./brief.schema";
+import { createNotionClient } from "@/lib/notion/client.server";
 
+/**
+ * AI görüşme özetleri kalıcıdır: son özet, görüşmenin Notion sayfasındaki
+ * "AI Brief" (rich_text) alanında JSON olarak saklanır. Sunucu yeniden başlasa da kaybolmaz.
+ */
 export interface SessionBriefRecord {
   id: string;
   sessionId: string;
@@ -15,13 +20,31 @@ export interface SessionBriefRecord {
   generationDuration: number;
 }
 
-const briefStore = new Map<string, SessionBriefRecord>();
+const PROPERTY = "AI Brief";
+const CHUNK = 1900;
 
-let idCounter = 0;
+function toChunks(text: string) {
+  const out: { type: "text"; text: { content: string } }[] = [];
+  for (let i = 0; i < text.length && out.length < 100; i += CHUNK) {
+    out.push({ type: "text", text: { content: text.slice(i, i + CHUNK) } });
+  }
+  return out;
+}
 
-function generateId(): string {
-  idCounter += 1;
-  return `brief_${Date.now()}_${idCounter}`;
+async function readRecord(sessionId: string): Promise<SessionBriefRecord | null> {
+  const c = createNotionClient();
+  if (!c.ok) return null;
+  try {
+    const page: any = await c.client.pages.retrieve({ page_id: sessionId });
+    const prop = page?.properties?.[PROPERTY];
+    if (!prop || prop.type !== "rich_text" || !prop.rich_text?.length) return null;
+    const raw = prop.rich_text.map((r: any) => r.plain_text ?? r.text?.content ?? "").join("");
+    const rec = JSON.parse(raw) as SessionBriefRecord;
+    return rec && rec.brief ? rec : null;
+  } catch (e) {
+    console.error("[brief] okunamadı:", (e as Error).message);
+    return null;
+  }
 }
 
 export async function createSessionBrief(params: {
@@ -34,18 +57,13 @@ export async function createSessionBrief(params: {
   confidence: number;
   generationDuration: number;
 }): Promise<SessionBriefRecord> {
-  const existingBriefs = await listSessionBriefs(params.sessionId);
-  const nextVersion =
-    existingBriefs.length > 0
-      ? Math.max(...existingBriefs.map((b) => b.version)) + 1
-      : 1;
-
+  const previous = await readRecord(params.sessionId);
   const now = new Date().toISOString();
   const record: SessionBriefRecord = {
-    id: generateId(),
+    id: `brief_${params.sessionId}_${Date.now()}`,
     sessionId: params.sessionId,
     studentId: params.studentId,
-    version: nextVersion,
+    version: (previous?.version ?? 0) + 1,
     createdAt: now,
     updatedAt: now,
     brief: params.brief,
@@ -55,49 +73,20 @@ export async function createSessionBrief(params: {
     confidence: params.confidence,
     generationDuration: params.generationDuration,
   };
-
-  briefStore.set(record.id, record);
+  const c = createNotionClient();
+  if (c.ok) {
+    try {
+      await c.client.pages.update({
+        page_id: params.sessionId,
+        properties: { [PROPERTY]: { rich_text: toChunks(JSON.stringify(record)) } } as any,
+      });
+    } catch (e) {
+      console.error("[brief] kaydedilemedi:", (e as Error).message);
+    }
+  }
   return record;
 }
 
-export async function getSessionBrief(
-  briefId: string
-): Promise<SessionBriefRecord | null> {
-  return briefStore.get(briefId) || null;
-}
-
-export async function getLatestSessionBrief(
-  sessionId: string
-): Promise<SessionBriefRecord | null> {
-  const briefs = await listSessionBriefs(sessionId);
-  if (briefs.length === 0) return null;
-  return briefs.sort((a, b) => b.version - a.version)[0];
-}
-
-export async function listSessionBriefs(
-  sessionId: string
-): Promise<SessionBriefRecord[]> {
-  const briefs: SessionBriefRecord[] = [];
-  for (const record of briefStore.values()) {
-    if (record.sessionId === sessionId) {
-      briefs.push(record);
-    }
-  }
-  return briefs.sort((a, b) => b.version - a.version);
-}
-
-export async function listStudentBriefs(
-  studentId: string
-): Promise<SessionBriefRecord[]> {
-  const briefs: SessionBriefRecord[] = [];
-  for (const record of briefStore.values()) {
-    if (record.studentId === studentId) {
-      briefs.push(record);
-    }
-  }
-  return briefs.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-}
-
-export async function deleteSessionBrief(briefId: string): Promise<boolean> {
-  return briefStore.delete(briefId);
+export async function getLatestSessionBrief(sessionId: string): Promise<SessionBriefRecord | null> {
+  return readRecord(sessionId);
 }

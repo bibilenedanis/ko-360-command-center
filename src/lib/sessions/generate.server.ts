@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { assertSessionAccess } from "@/lib/actions/access.server";
 import { buildSessionContext } from "./context.server";
 import { buildSessionBriefPrompt } from "./prompt.builder";
 import { validateSessionBrief, SessionBriefValidationError } from "./validator.server";
@@ -17,6 +18,7 @@ export const generateSessionBrief = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }): Promise<SessionBriefRecord> => {
     const { sessionId } = data;
+    await assertSessionAccess(sessionId);
     const totalStart = Date.now();
 
     try {

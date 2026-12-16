@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
+import { assertSessionAccess } from "@/lib/actions/access.server";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell/AppShell";
@@ -31,6 +32,11 @@ const loadSessionWorkspace = createServerFn({ method: "GET" })
     return data as { sessionId: string };
   })
   .handler(async ({ data }) => {
+    try {
+      await assertSessionAccess(data.sessionId);
+    } catch {
+      return { ok: false as const, reason: "session_not_found" as const, message: "Görüşme bulunamadı veya bu görüşmeyi görme yetkiniz yok." };
+    }
     const result = await getSessionWorkspaceData(data.sessionId);
     if (!result.ok) return result;
 
@@ -66,6 +72,7 @@ const saveSessionNotes = createServerFn({ method: "POST" })
     };
   })
   .handler(async ({ data }) => {
+    await assertSessionAccess(data.sessionId);
     return await updateSessionNotes(data);
   });
 
@@ -116,15 +123,15 @@ function SessionWorkspacePage() {
         data: { sessionId: session.id },
       });
       setCurrentBrief(briefRecord);
-      toast.success("Session brief generated successfully.");
+      toast.success("AI görüşme özeti hazır.");
     } catch (error) {
       console.error("Failed to generate session brief:", error);
       if (error instanceof SessionBriefValidationError) {
-        toast.error("Brief validation failed: " + error.errors.join(", "));
+        toast.error("AI özeti doğrulanamadı, lütfen tekrar deneyin.");
       } else if (error instanceof Error) {
-        toast.error("Brief generation failed: " + error.message);
+        toast.error("AI özeti oluşturulamadı: " + error.message);
       } else {
-        toast.error("Brief generation failed.");
+        toast.error("AI özeti oluşturulamadı.");
       }
     } finally {
       setIsGenerating(false);
