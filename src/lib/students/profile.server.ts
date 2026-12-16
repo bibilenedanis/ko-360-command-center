@@ -20,6 +20,7 @@ import {
   extractTitle,
 } from "@/lib/notion/transformers";
 import { requireStaff } from "@/lib/actions/access.server";
+import type { SessionUser } from "@/lib/auth/session.server";
 import { loadDailyLogs, type DailyLog } from "@/lib/portal/daily-logs.server";
 import { filterStudentsForUser } from "@/lib/auth/scope";
 
@@ -62,10 +63,14 @@ function belongsToStudent(page: RawNotionPage, studentId: string): boolean {
   return extractRelationIds(page.properties, "Student").includes(studentId);
 }
 
-export async function getStudentProfileData(
-  studentId: string,
-): Promise<StudentProfileData> {
-  const user = await requireStaff(); // öğrenci/veli Öğrenci 360 (koç notları, AI özeti) verisini alamaz
+/** Koç/yönetici Öğrenci 360 verisi. Öğrenci/veli bu uca erişemez (AI önerileri vb. içerir). */
+export async function getStudentProfileData(studentId: string): Promise<StudentProfileData> {
+  const user = await requireStaff();
+  return loadStudentProfile(studentId, user);
+}
+
+/** Yalnız sunucu içi: kapsamı verilen kullanıcıyla kontrol eder. Portal bunu çağırıp sonucu kısaltır. */
+export async function loadStudentProfile(studentId: string, user: SessionUser): Promise<StudentProfileData> {
   const dailyLogsP = loadDailyLogs(studentId).catch(() => [] as DailyLog[]);
 
   const [
