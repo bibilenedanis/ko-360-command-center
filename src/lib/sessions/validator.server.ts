@@ -23,7 +23,7 @@ export function validateSessionBrief(output: PromptOutput): SessionBrief {
     );
   }
 
-  const zodResult = SessionBriefSchema.safeParse(parsed);
+  const zodResult = SessionBriefSchema.safeParse(normalize(parsed));
   if (!zodResult.success) {
     for (const issue of zodResult.error.issues) {
       errors.push(`${issue.path.join(".")}: ${issue.message}`);
@@ -46,23 +46,38 @@ export function validateSessionBrief(output: PromptOutput): SessionBrief {
 }
 
 function safeJsonParse(text: string, errors: string[]): unknown | null {
+  let t = text.trim();
+  const fence = t.match(/```(?:json)?\s*([\s\S]*?)```/);
+  if (fence) t = fence[1].trim();
+  const a = t.indexOf("{"), b = t.lastIndexOf("}");
+  if (a > 0 || (b >= 0 && b < t.length - 1)) t = t.slice(a, b + 1);
   try {
-    return JSON.parse(text.trim());
+    return JSON.parse(t);
   } catch (e) {
     errors.push("Response is not valid JSON");
     return null;
   }
 }
 
+/** Az verili öğrencilerde model boş alan/boş madde döndürebilir: temizle, boş metni açıkça "veri yok" yap. */
+function normalize(raw: unknown): unknown {
+  if (!raw || typeof raw !== "object") return raw;
+  const x = { ...(raw as Record<string, unknown>) };
+  const text = (v: unknown, fallback: string) => (typeof v === "string" && v.trim() ? v.trim() : fallback);
+  const list = (v: unknown) =>
+    (Array.isArray(v) ? v : typeof v === "string" ? [v] : [])
+      .map((i) => (typeof i === "string" ? i.trim() : i && typeof i === "object" ? String(Object.values(i)[0] ?? "").trim() : ""))
+      .filter((i) => i.length > 0);
+  x.currentSituation = text(x.currentSituation, "Sistemde bu öğrenci için henüz yeterli kayıt yok.");
+  x.progressSinceLastSession = text(x.progressSinceLastSession, "Önceki görüşme kaydı olmadığı için ilerleme değerlendirilemiyor.");
+  for (const k of ["risks", "opportunities", "recommendedDiscussionTopics", "recommendedActions", "coachChecklist"]) x[k] = list(x[k]);
+  const c = typeof x.confidence === "string" ? parseFloat(x.confidence) : x.confidence;
+  x.confidence = typeof c === "number" && isFinite(c) ? Math.min(1, Math.max(0, c > 1 ? c / 100 : c)) : 0.3;
+  return x;
+}
+
 function runBusinessValidation(brief: SessionBrief, errors: string[]): void {
-  if (brief.risks.length === 0) {
-    errors.push("risks: At least one risk must be identified");
-  }
-
-  if (brief.opportunities.length === 0) {
-    errors.push("opportunities: At least one opportunity must be identified");
-  }
-
+  // Riskler/fırsatlar ve düşük güven, veri az olan yeni öğrencilerde meşrudur; reddedilmez (ürün kuralı: veri yetersizse açıkça söyle).
   if (brief.recommendedDiscussionTopics.length === 0) {
     errors.push(
       "recommendedDiscussionTopics: At least one discussion topic must be provided"
@@ -75,9 +90,4 @@ function runBusinessValidation(brief: SessionBrief, errors: string[]): void {
     );
   }
 
-  if (brief.confidence < 0.5) {
-    errors.push(
-      "confidence: Confidence score is below 0.5, indicating low reliability"
-    );
-  }
 }

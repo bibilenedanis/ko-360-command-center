@@ -76,6 +76,12 @@ export const generateSessionBrief = createServerFn({ method: "POST" })
       const errorMessage =
         error instanceof Error ? error.message : "Unknown error";
       aiLogger.logError("session_brief.pipeline", errorMessage);
+      try {
+        const { logError } = await import("@/lib/system/log.server");
+        const extra = (error as any)?.errors?.join("; ");
+        const e = new Error(`AI özeti: ${errorMessage}${extra ? " — " + extra : ""}`);
+        await logError(e, `/sessions/${sessionId}`);
+      } catch {}
       throw error;
     }
   });
