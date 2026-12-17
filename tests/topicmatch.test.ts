@@ -17,6 +17,8 @@ describe("konu eşleme", () => {
     expect(t).not.toContain("Fizik/Optik"); // tamamı doğru
     expect(t.length).toBe(12);
     expect(matchTopic("TYT", "Fizik", "Hareket")).toBe("Hareket ve Kuvvet");
+    expect(matchTopic("LGS", "Türkçe", "Filsimseler")).toBe("Fiilimsiler");
+    expect(matchTopic("LGS", "Fen Bilimleri", "Mevsimer ve İklim")).toBe("Mevsimler ve İklim");
   });
   it("belirsiz veya alakasız ad eşleşmez", () => {
     expect(matchTopic("AYT", "Fizik", "Hareket")).toBeNull();
