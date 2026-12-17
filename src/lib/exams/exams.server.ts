@@ -6,7 +6,7 @@ import { getNotionConfig } from "@/lib/notion/config.server";
 import { fetchAssessments, invalidateNotionCache, resolveDataSourceId, type RawNotionPage } from "@/lib/notion/queries.server";
 import { extractDate, extractRelationIds, extractRichText, extractSelect, extractTitle } from "@/lib/notion/transformers";
 import { isExamKind, type ExamKind } from "./catalog";
-import { buildRecord, serializeRows, totals, validateRows, type ExamRecord } from "./analysis";
+import { buildRecord, serializeRows, totals, validateRows, type ExamRecord, type ExamRow } from "./analysis";
 
 const sameId = (a: string, b: string) => a.replace(/-/g, "") === b.replace(/-/g, "");
 
@@ -45,6 +45,15 @@ function todayIstanbul() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date());
 }
 
+/** Öğrencinin gönderdiği konu her zaman öneridir; analize ancak koç onayıyla girer. */
+function toPendingForStudent(r: ExamRow): ExamRow {
+  if (!r.t?.length) return r;
+  const p = [...(r.p ?? [])];
+  for (const t of r.t) if (!p.some((x) => x.t === t)) p.push({ t, k: "ogrenci" });
+  const { t: _t, ...rest } = r;
+  return { ...rest, p };
+}
+
 export const saveExam = createServerFn({ method: "POST" })
   .validator((d: unknown) => {
     const x = (d ?? {}) as Record<string, unknown>;
@@ -74,6 +83,7 @@ export const saveExam = createServerFn({ method: "POST" })
     } else {
       throw new Error("Bu işlem için yetkiniz yok.");
     }
+    if (enteredBy === "Student") data.rows = data.rows.map(toPendingForStudent);
     const cfg = getNotionConfig();
     if (!cfg.assessmentsDatabaseId) throw new Error("Veritabanı yapılandırılmamış.");
     const c = createNotionClient();
@@ -134,6 +144,42 @@ export const deleteExam = createServerFn({ method: "POST" })
       throw new Error("Bu işlem için yetkiniz yok.");
     }
     await c.client.pages.update({ page_id: data.examId, in_trash: true } as any);
+    invalidateNotionCache(cfg.assessmentsDatabaseId, cfg.studentsDatabaseId);
+    return { ok: true };
+  });
+
+/**
+ * Koç: öğrencinin girdiği denemedeki konu önerilerini onaylar.
+ * rows: ders başına koçun kabul ettiği konular (kataloğa göre doğrulanır). Öneriler ve eşleşmeyenler temizlenir.
+ */
+export const approveExamTopics = createServerFn({ method: "POST" })
+  .validator((d: unknown) => {
+    const x = (d ?? {}) as Record<string, unknown>;
+    if (typeof x.examId !== "string" || !x.examId) throw new Error("Deneme seçilmedi.");
+    if (!Array.isArray(x.rows)) throw new Error("Konu listesi eksik.");
+    const rows = (x.rows as unknown[]).map((r) => {
+      const o = (r ?? {}) as Record<string, unknown>;
+      return { s: typeof o.s === "string" ? o.s : "", t: Array.isArray(o.t) ? (o.t as unknown[]).filter((v): v is string => typeof v === "string") : [] };
+    });
+    return { examId: x.examId, rows };
+  })
+  .handler(async ({ data }) => {
+    const user = await getCurrentUser();
+    if (!user.signedIn || (user.role !== "admin" && user.role !== "coach")) throw new Error("Konu onayı yalnız koç tarafından yapılır.");
+    const cfg = getNotionConfig();
+    const { page } = await assertPageAccess(data.examId, cfg.assessmentsDatabaseId);
+    const rec = pageToExam(page as RawNotionPage);
+    if (!rec) throw new Error("Yalnız deneme kayıtlarında konu onayı yapılır.");
+    const accepted = new Map(data.rows.map((r) => [r.s, r.t]));
+    const next: ExamRow[] = rec.rows.map((r) => {
+      const t = accepted.has(r.s) ? accepted.get(r.s)! : r.t ?? [];
+      const { p: _p, u: _u, t: _t, ...rest } = r;
+      return t.length ? { ...rest, t } : rest;
+    });
+    const rows = validateRows(rec.kind, next);
+    const c = createNotionClient();
+    if (!c.ok) throw new Error(c.message);
+    await c.client.pages.update({ page_id: data.examId, properties: { Results: { rich_text: chunks(serializeRows(rows)) } } } as any);
     invalidateNotionCache(cfg.assessmentsDatabaseId, cfg.studentsDatabaseId);
     return { ok: true };
   });

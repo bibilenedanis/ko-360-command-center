@@ -1,12 +1,28 @@
 import { calcNet, isExamKind, subjectDef, type ExamKind } from "./catalog";
 
-/** Bir dersin sonucu. t: yanlış/eksik işaretlenen konular (isteğe bağlı). */
+export const TOPIC_SOURCES = ["karne", "sablon", "foto", "ogrenci"] as const;
+export type TopicSource = (typeof TOPIC_SOURCES)[number];
+export const TOPIC_SOURCE_LABEL: Record<TopicSource, string> = { karne: "karneden", sablon: "şablondan", foto: "soru fotoğrafından", ogrenci: "öğrenci işaretledi" };
+
+/**
+ * Bir dersin sonucu.
+ * t: koçun onayladığı eksik konular (analize yalnız bunlar girer).
+ * p: koç onayı bekleyen konu önerileri ve kaynağı (öğrenci girişinde karne/şablon/soru fotoğrafından gelir).
+ * u: karnede okunup kataloğa eşlenemeyen konu adları (koç bakar; analize girmez).
+ */
 export interface ExamRow {
   s: string;
   q: number;
   d: number;
   y: number;
   t?: string[];
+  p?: { t: string; k: TopicSource }[];
+  u?: string[];
+}
+
+/** Koç onayı bekleyen konu önerisi veya eşleşmeyen konu var mı? */
+export function hasPendingTopics(rows: ExamRow[]): boolean {
+  return rows.some((r) => (r.p?.length ?? 0) > 0 || (r.u?.length ?? 0) > 0);
 }
 
 export interface ExamRecord {
@@ -19,6 +35,8 @@ export interface ExamRecord {
   totalQuestions: number;
   enteredBy: string | null;
   createdAt?: string | null;
+  /** Koç onayı bekleyen konu var. */
+  pending?: boolean;
 }
 
 const MAX_TOPICS_PER_ROW = 15;
@@ -50,8 +68,25 @@ export function validateRows(kind: ExamKind, input: unknown): ExamRow[] {
     const topics = Array.isArray(r.t)
       ? [...new Set((r.t as unknown[]).filter((x): x is string => typeof x === "string" && def.topics.includes(x)))].slice(0, MAX_TOPICS_PER_ROW)
       : [];
+    const pending: { t: string; k: TopicSource }[] = [];
+    if (Array.isArray(r.p)) {
+      for (const x of r.p as unknown[]) {
+        const o = (x ?? {}) as Record<string, unknown>;
+        if (typeof o.t !== "string" || !def.topics.includes(o.t) || topics.includes(o.t) || pending.some((pp) => pp.t === o.t)) continue;
+        const k = (TOPIC_SOURCES as readonly string[]).includes(o.k as string) ? (o.k as TopicSource) : "ogrenci";
+        pending.push({ t: o.t, k });
+        if (pending.length >= MAX_TOPICS_PER_ROW) break;
+      }
+    }
+    const unmatched = Array.isArray(r.u)
+      ? [...new Set((r.u as unknown[]).filter((x): x is string => typeof x === "string" && x.trim() !== "").map((x) => x.trim().slice(0, 80)))].slice(0, 10)
+      : [];
     seen.add(s);
-    out.push(topics.length ? { s, q, d: dd, y: yy, t: topics } : { s, q, d: dd, y: yy });
+    const row: ExamRow = { s, q, d: dd, y: yy };
+    if (topics.length) row.t = topics;
+    if (pending.length) row.p = pending;
+    if (unmatched.length) row.u = unmatched;
+    out.push(row);
   }
   if (!out.length) throw new Error("En az bir dersin doğru veya yanlış sayısını girin.");
   return out;
@@ -82,7 +117,7 @@ export function buildRecord(p: { id: string; title: string; date: string | null;
   if (!isExamKind(p.kind)) return null;
   const rows = parseRows(p.kind, p.results);
   if (!rows) return null;
-  return { id: p.id, title: p.title, date: p.date, kind: p.kind, rows, enteredBy: p.enteredBy, createdAt: p.createdAt ?? null, ...totals(p.kind, rows) };
+  return { id: p.id, title: p.title, date: p.date, kind: p.kind, rows, enteredBy: p.enteredBy, createdAt: p.createdAt ?? null, pending: hasPendingTopics(rows), ...totals(p.kind, rows) };
 }
 
 const r2 = (n: number) => Math.round(n * 100) / 100;

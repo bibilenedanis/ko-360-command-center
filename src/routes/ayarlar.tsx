@@ -45,6 +45,15 @@ function AyarlarPage() {
           </dl>
         </section>
 
+        {/* Deneme şablonları */}
+        {(sessionUser?.role === "admin" || sessionUser?.role === "coach") && (
+          <section className="border border-outline-variant bg-surface-lowest rounded-xl p-5 space-y-2">
+            <h2 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-on-surface-variant">Deneme şablonları</h2>
+            <p className="text-sm text-on-surface-variant">Yayınların soru–konu tablolarını bir kez girin; öğrenci yalnız yanlış soru numaralarını yazar.</p>
+            <Link to="/sablonlar" className="inline-block text-sm font-mono text-primary">Şablonları yönet →</Link>
+          </section>
+        )}
+
         {/* Hesap ve güvenlik */}
         <section className="border border-outline-variant bg-surface-lowest rounded-xl p-5 space-y-4">
           <h2 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-on-surface-variant">Hesap ve güvenlik</h2>
