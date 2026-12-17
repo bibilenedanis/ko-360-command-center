@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { ExamForm } from "@/components/exams/ExamForm";
 import { StudentPlanCard } from "@/components/plans/StudentPlanCard";
+import { GelisimAlani } from "@/components/portal/GelisimAlani";
 import { ExamAnalysisPanel } from "@/components/exams/ExamAnalysisPanel";
 import { analyzeExams } from "@/lib/exams/analysis";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
@@ -50,6 +51,8 @@ function OgrenciPage() {
       <StudentPlanCard plan={d.plan} today={d.today} />
 
       <DailyLogForm today={d.today} />
+
+      <GelisimAlani exams={d.exams} studied={d.studied} plan={d.plan} logDates={d.logs.map((l) => l.date)} today={d.today} tasksDone={d.tasks.filter((t) => t.done).length} />
 
       <Card title="Görevlerim">
         {open.length ? (
