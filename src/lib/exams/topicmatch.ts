@@ -94,7 +94,8 @@ function tokenEq(a: string, b: string): boolean {
   if (a === b) return true;
   if (a.length >= 4 && b.length >= 4 && (a.startsWith(b.slice(0, Math.max(4, b.length - 3))) || b.startsWith(a.slice(0, Math.max(4, a.length - 3))))) return true;
   const L = Math.max(a.length, b.length);
-  return L >= 5 && lev(a, b) / L <= 0.2;
+  // OCR harf hataları ("Filsimseler" → "Fiilimsiler"): uzun kelimede biraz daha tolerans.
+  return L >= 5 && lev(a, b) / L <= (L >= 9 ? 0.3 : 0.2);
 }
 
 /** 0..1 benzerlik; okunan adın kaç anlamlı kelimesi adayda var. */
