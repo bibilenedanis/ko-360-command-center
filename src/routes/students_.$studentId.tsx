@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { DailyLogsPanel } from "@/components/student-360/DailyLogsPanel";
 import { PortalAccessPanel } from "@/components/student-360/PortalAccessPanel";
@@ -12,6 +13,9 @@ import { TasksPanel } from "@/components/student-360/TasksPanel";
 import { AIRecommendationsPanel } from "@/components/student-360/AIRecommendationsPanel";
 import { SessionsTab } from "@/components/student-360/SessionsTab";
 import { AnalysisTab } from "@/components/student-360/AnalysisTab";
+import { ExamAnalysisPanel } from "@/components/exams/ExamAnalysisPanel";
+import { NewExamButton } from "@/components/exams/NewExamButton";
+import { analyzeExams } from "@/lib/exams/analysis";
 import { HistoryTab } from "@/components/student-360/HistoryTab";
 import {
   getStudentProfileData,
@@ -79,6 +83,9 @@ function StudentProfilePage() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const currentSekme: Sekme = search.sekme ?? "genel";
+  const exams = data.exams ?? [];
+  const examAnalysis = useMemo(() => analyzeExams(exams), [exams]);
+  const examIds = useMemo(() => new Set(exams.map((e) => e.id)), [exams]);
 
   const tabs: { id: Sekme; label: string; count?: number }[] = [
     { id: "genel", label: "Genel Bakış" },
@@ -148,9 +155,11 @@ function StudentProfilePage() {
         return (
           <div className="space-y-4">
             <Toolbar>
+              <NewExamButton studentId={student.id} />
               <NewAssessmentButton studentId={student.id} />
             </Toolbar>
-            <AnalysisTab assessments={data.assessments} />
+            <ExamAnalysisPanel exams={exams} analysis={examAnalysis} canDelete={() => true} />
+            <AnalysisTab assessments={data.assessments.filter((a) => !examIds.has(a.id))} />
           </div>
         );
       case "gecmis":

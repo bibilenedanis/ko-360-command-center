@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { ExamForm } from "@/components/exams/ExamForm";
+import { ExamAnalysisPanel } from "@/components/exams/ExamAnalysisPanel";
+import { analyzeExams } from "@/lib/exams/analysis";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { firstClick } from "@/lib/ui/double-submit";
 import { toast } from "sonner";
@@ -24,6 +27,8 @@ function OgrenciPage() {
   const doneRecent = d.tasks.filter((t) => t.done).slice(0, 5);
   const upcoming = d.sessions.filter((s) => s.date && s.date.slice(0, 10) >= d.today && s.status === "Scheduled").slice(0, 3);
   const firstName = d.student.name.split(" ")[0];
+  const examAnalysis = useMemo(() => analyzeExams(d.exams), [d.exams]);
+  const [examOpen, setExamOpen] = useState(false);
 
   return (
     <PortalShell title="Öğrenci Paneli" userName={d.userName}>
@@ -100,18 +105,18 @@ function OgrenciPage() {
         ) : <Empty>Planlı görüşme yok.</Empty>}
       </Card>
 
-      <Card title="Son denemeler">
-        {d.assessments.length ? (
-          <ul className="space-y-2">
-            {d.assessments.map((a) => (
-              <li key={a.id} className="flex justify-between gap-3 text-sm">
-                <span className="text-on-surface">{a.title}</span>
-                <span className="shrink-0 font-mono text-[12px] text-on-surface-variant">{a.detail ?? ""}{a.date ? ` · ${formatShortDateTR(a.date)}` : ""}</span>
-              </li>
-            ))}
-          </ul>
-        ) : <Empty>Henüz deneme sonucu yok.</Empty>}
+      <Card
+        title="Deneme ekle"
+        right={<button type="button" onClick={() => setExamOpen((v) => !v)} className="text-[11px] font-mono text-primary">{examOpen ? "Kapat" : "Aç"}</button>}
+      >
+        {examOpen ? (
+          <ExamForm today={d.today} onSaved={() => setExamOpen(false)} />
+        ) : (
+          <p className="text-sm text-on-surface-variant">Deneme sonucunu ders ders doğru ve yanlış olarak gir; netin otomatik hesaplanır.</p>
+        )}
       </Card>
+
+      <ExamAnalysisPanel exams={d.exams} analysis={examAnalysis} canDelete={(e) => e.enteredBy === "Student"} />
 
       <Card title="Günlük geçmişim">
         {d.logs.length ? (

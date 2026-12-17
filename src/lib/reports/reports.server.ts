@@ -1,3 +1,5 @@
+import { pageToExam } from "@/lib/exams/exams.server";
+import { analyzeExams, examSummaryText, type ExamRecord } from "@/lib/exams/analysis";
 import { createServerFn } from "@tanstack/react-start";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createNotionClient } from "@/lib/notion/client.server";
@@ -209,6 +211,7 @@ async function buildStats(studentId: string, start: string, end: string) {
   let tasksDone = 0, tasksTotal = 0;
   let goalsLines: string[] = [];
   let assessmentsLines: string[] = [];
+  const periodExams: ExamRecord[] = [];
 
   if (sessionsRes.ok) {
     for (const p of sessionsRes.data) {
@@ -248,6 +251,8 @@ async function buildStats(studentId: string, start: string, end: string) {
       if (!extractRelationIds(props, "Student").includes(studentId)) continue;
       const date = extractDate(props, "Assessment Date");
       if (!inPeriod(date, start, end)) continue;
+      const exam = pageToExam(p);
+      if (exam) { periodExams.push(exam); continue; }
       const title = extractTitle(props, "Assessment") || "Değerlendirme";
       const score = extractNumber(props, "Score");
       const max = extractNumber(props, "Maximum Score");
@@ -263,6 +268,8 @@ async function buildStats(studentId: string, start: string, end: string) {
   lines.push(tasksTotal ? `Görevler: ${tasksDone}/${tasksTotal} tamamlandı (%${Math.round((tasksDone / tasksTotal) * 100)})` : "Görevler: bu dönemde kayıt yok");
   lines.push(goalsLines.length ? `Açık hedefler: ${goalsLines.join(", ")}` : "Açık hedefler: bu dönemde kayıt yok");
   lines.push(assessmentsLines.length ? `Değerlendirmeler: ${assessmentsLines.join("; ")}` : "Değerlendirmeler: bu dönemde kayıt yok");
+  const examText = examSummaryText(analyzeExams(periodExams));
+  lines.push(examText ? `Denemeler (bu dönem):\n${examText}` : "Denemeler: bu dönemde ders bazlı deneme kaydı yok");
 
   return {
     text: lines.join("\n"),
