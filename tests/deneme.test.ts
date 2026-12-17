@@ -62,6 +62,12 @@ describe("analiz", () => {
   it("konu eksikleri sayılır", () => {
     expect(a.topicGaps[0]).toMatchObject({ topic: "Üslü İfadeler", count: 2, exams: 2 });
   });
+  it("aynı gün girilen denemelerde giriş sırası esas alınır", () => {
+    const mk = (id: string, c: string, d: number) => ({ ...rec(id, "2026-12-01", "LGS", [{ s: "Türkçe", d, y: 0 }]), createdAt: c });
+    const k = analyzeExams([mk("y", "2026-12-01T10:00:00Z", 12), mk("x", "2026-12-01T09:00:00Z", 10)]).kinds[0];
+    expect(k.series.map((s) => s.id)).toEqual(["x", "y"]);
+    expect(k.delta).toBe(2);
+  });
   it("özet yalnız hesaplanan sayıları içerir", () => {
     const t = examSummaryText(a)!;
     expect(t).toContain("LGS: 2 deneme; son net 24/40 (öncekine göre +1)");
