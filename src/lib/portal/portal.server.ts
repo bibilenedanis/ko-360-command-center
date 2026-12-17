@@ -7,6 +7,7 @@ import { invalidateNotionCache, resolveDataSourceId, type RawNotionPage } from "
 import { extractDate, extractRelationIds, extractSelect, extractTitle } from "@/lib/notion/transformers";
 import { queryAllReports, shareToken } from "@/lib/reports/reports.server";
 import { DAILY_LOGS_DB } from "./daily-logs.server";
+import { mondayOf } from "@/lib/plans/plan";
 export type { DailyLog } from "./daily-logs.server";
 
 type PortalUser = Extract<SessionUser, { signedIn: true }>;
@@ -45,6 +46,7 @@ async function studentSummary(studentId: string, user: SessionUser) {
     assessments: profile.assessments.slice(0, 5),
     tasks,
     logs,
+    plan: profile.plans.find((pl) => pl.status === "Approved" && pl.weekStart === mondayOf(today)) ?? null,
     exams: [...profile.exams].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? "")),
     week: {
       tasksDone: weekTasks.filter((t) => t.done).length,

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { ExamForm } from "@/components/exams/ExamForm";
+import { StudentPlanCard } from "@/components/plans/StudentPlanCard";
 import { ExamAnalysisPanel } from "@/components/exams/ExamAnalysisPanel";
 import { analyzeExams } from "@/lib/exams/analysis";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
@@ -45,6 +46,8 @@ function OgrenciPage() {
         <Stat label="7 gün çalışma" value={`${d.week.minutes} dk`} />
         <Stat label="7 gün soru" value={d.week.questions} />
       </div>
+
+      <StudentPlanCard plan={d.plan} today={d.today} />
 
       <DailyLogForm today={d.today} />
 

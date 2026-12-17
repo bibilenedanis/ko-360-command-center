@@ -24,6 +24,8 @@ import type { SessionUser } from "@/lib/auth/session.server";
 import { loadDailyLogs, type DailyLog } from "@/lib/portal/daily-logs.server";
 import { filterStudentsForUser } from "@/lib/auth/scope";
 import { pageToExam } from "@/lib/exams/exams.server";
+import { loadPlans } from "@/lib/plans/plans.server";
+import type { StudyPlan } from "@/lib/plans/plan";
 import type { ExamRecord } from "@/lib/exams/analysis";
 
 export interface StudentProfileRecord {
@@ -44,6 +46,7 @@ export interface StudentProfileData {
     status: string | null;
     attentionStatus: string | null;
     attentionReason: string | null;
+    grade: string | null;
   };
   goals: StudentProfileRecord[];
   sprints: StudentProfileRecord[];
@@ -54,6 +57,8 @@ export interface StudentProfileData {
   dailyLogs: DailyLog[];
   /** Ders bazlı girilmiş denemeler (Exam Kind dolu olan Assessments). */
   exams: ExamRecord[];
+  /** Haftalık programlar (taslaklar dahil; portala yalnız onaylı olan verilir). */
+  plans: StudyPlan[];
   summary: {
     openGoals: number;
     activeSprints: number;
@@ -76,6 +81,7 @@ export async function getStudentProfileData(studentId: string): Promise<StudentP
 /** Yalnız sunucu içi: kapsamı verilen kullanıcıyla kontrol eder. Portal bunu çağırıp sonucu kısaltır. */
 export async function loadStudentProfile(studentId: string, user: SessionUser): Promise<StudentProfileData> {
   const dailyLogsP = loadDailyLogs(studentId).catch(() => [] as DailyLog[]);
+  const plansP = loadPlans(studentId).catch(() => [] as StudyPlan[]);
 
   const [
     studentsResult,
@@ -135,6 +141,7 @@ export async function loadStudentProfile(studentId: string, user: SessionUser): 
       status: extractSelect(p, "Status") ?? extractStatus(p, "Status"),
       attentionStatus: extractFormulaString(p, "Attention Status"),
       attentionReason: extractFormulaString(p, "Attention Reason"),
+      grade: extractSelect(p, "Grade"),
     },
 
     goals: goals.map((page) => ({
@@ -216,6 +223,8 @@ export async function loadStudentProfile(studentId: string, user: SessionUser): 
     })),
 
     dailyLogs: await dailyLogsP,
+
+    plans: await plansP,
 
     exams: assessments.map(pageToExam).filter((e): e is ExamRecord => e !== null),
 
