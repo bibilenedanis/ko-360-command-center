@@ -15,6 +15,7 @@ import { SessionsTab } from "@/components/student-360/SessionsTab";
 import { AnalysisTab } from "@/components/student-360/AnalysisTab";
 import { ExamAnalysisPanel } from "@/components/exams/ExamAnalysisPanel";
 import { NewExamButton } from "@/components/exams/NewExamButton";
+import { PlanTab } from "@/components/plans/PlanTab";
 import { analyzeExams } from "@/lib/exams/analysis";
 import { HistoryTab } from "@/components/student-360/HistoryTab";
 import {
@@ -40,6 +41,7 @@ const SekmeSchema = [
   "gorusmeler",
   "hedefler",
   "analiz",
+  "program",
   "gecmis",
 ] as const;
 type Sekme = (typeof SekmeSchema)[number];
@@ -92,6 +94,7 @@ function StudentProfilePage() {
     { id: "gorusmeler", label: "Görüşmeler", count: data.sessions.length },
     { id: "hedefler", label: "Hedefler" },
     { id: "analiz", label: "Analiz" },
+    { id: "program", label: "Program" },
     { id: "gecmis", label: "Geçmiş" },
   ];
 
@@ -162,6 +165,8 @@ function StudentProfilePage() {
             <AnalysisTab assessments={data.assessments.filter((a) => !examIds.has(a.id))} />
           </div>
         );
+      case "program":
+        return <PlanTab studentId={student.id} plans={data.plans ?? []} grade={student.grade} examKinds={exams.map((e) => e.kind)} />;
       case "gecmis":
         return <HistoryTab data={data} />;
       default:

@@ -1,4 +1,6 @@
 import { pageToExam } from "@/lib/exams/exams.server";
+import { loadPlans } from "@/lib/plans/plans.server";
+import { addDays, completion } from "@/lib/plans/plan";
 import { analyzeExams, examSummaryText, type ExamRecord } from "@/lib/exams/analysis";
 import { createServerFn } from "@tanstack/react-start";
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -270,6 +272,13 @@ async function buildStats(studentId: string, start: string, end: string) {
   lines.push(assessmentsLines.length ? `Değerlendirmeler: ${assessmentsLines.join("; ")}` : "Değerlendirmeler: bu dönemde kayıt yok");
   const examText = examSummaryText(analyzeExams(periodExams));
   lines.push(examText ? `Denemeler (bu dönem):\n${examText}` : "Denemeler: bu dönemde ders bazlı deneme kaydı yok");
+  const periodPlans = (await loadPlans(studentId).catch(() => [])).filter((p) => p.status === "Approved" && addDays(p.weekStart, 6) >= start && p.weekStart <= end);
+  if (periodPlans.length) {
+    const c = completion(periodPlans.flatMap((p) => p.items));
+    lines.push(`Haftalık program: ${periodPlans.length} hafta, ${c.done}/${c.total} madde tamamlandı (%${c.pct})`);
+  } else {
+    lines.push("Haftalık program: bu dönemde onaylı program yok");
+  }
 
   return {
     text: lines.join("\n"),

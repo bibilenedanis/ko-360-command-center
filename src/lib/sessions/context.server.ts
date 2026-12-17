@@ -1,4 +1,12 @@
 import { analyzeExams, examSummaryText } from "@/lib/exams/analysis";
+import { completion, type StudyPlan } from "@/lib/plans/plan";
+
+function planLine(plans: StudyPlan[]): string | null {
+  const p = plans.find((x) => x.status === "Approved");
+  if (!p) return null;
+  const c = completion(p.items);
+  return `Son onaylı haftalık program (${p.weekStart} haftası): ${c.done}/${c.total} madde tamamlandı (%${c.pct}).`;
+}
 import { fetchSessions } from "@/lib/notion/queries.server";
 import {
   extractDate,
@@ -224,7 +232,7 @@ function buildAssessment(
     date: a.date,
     score: a.detail,
     result: null,
-    examSummary: examSummaryText(analyzeExams(profile.exams ?? [])),
+    examSummary: [examSummaryText(analyzeExams(profile.exams ?? [])), planLine(profile.plans ?? [])].filter(Boolean).join("\n") || null,
   };
 }
 
