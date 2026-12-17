@@ -89,7 +89,8 @@ function YonetimPage() {
               Henüz koç yok.
             </div>
           ) : (
-            <div className="rounded-lg border border-outline-variant bg-surface-lowest overflow-hidden">
+            <>
+            <div className="hidden md:block rounded-lg border border-outline-variant bg-surface-lowest overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="bg-surface-high">
                   <tr>
@@ -112,6 +113,19 @@ function YonetimPage() {
                 </tbody>
               </table>
             </div>
+            <ul className="md:hidden space-y-2">
+              {coaches.map((coach) => {
+                const assignedCount = students.filter((s) => s.coachEmail === coach.email).length;
+                return (
+                  <li key={coach.id} className="rounded-lg border border-outline-variant bg-surface-lowest p-4">
+                    <p className="font-medium text-foreground">{coach.name}</p>
+                    <p className="font-mono text-xs text-secondary break-all">{coach.email}</p>
+                    <p className="mt-1 text-sm text-secondary">Atanmış öğrenci: {assignedCount}</p>
+                  </li>
+                );
+              })}
+            </ul>
+            </>
           )}
         </section>
 
@@ -154,7 +168,8 @@ function YonetimPage() {
               Bekleyen davet yok.
             </div>
           ) : (
-            <div className="rounded-lg border border-outline-variant bg-surface-lowest overflow-hidden">
+            <>
+            <div className="hidden md:block rounded-lg border border-outline-variant bg-surface-lowest overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="bg-surface-high">
                   <tr>
@@ -183,6 +198,22 @@ function YonetimPage() {
                 </tbody>
               </table>
             </div>
+            <ul className="md:hidden space-y-2">
+              {invitations.map((inv) => (
+                <li key={inv.id} className="rounded-lg border border-outline-variant bg-surface-lowest p-4 flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-mono text-sm text-foreground break-all">{inv.email}</p>
+                    <p className="text-xs text-secondary font-mono">
+                      {new Date(inv.createdAt).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" })}
+                    </p>
+                  </div>
+                  <button onClick={() => handleRevoke(inv.id)} className="shrink-0 text-sm text-destructive hover:underline">
+                    Geri al
+                  </button>
+                </li>
+              ))}
+            </ul>
+            </>
           )}
         </section>
 
@@ -193,7 +224,8 @@ function YonetimPage() {
               Henüz öğrenci yok.
             </div>
           ) : (
-            <div className="rounded-lg border border-outline-variant bg-surface-lowest overflow-hidden">
+            <>
+            <div className="hidden md:block rounded-lg border border-outline-variant bg-surface-lowest overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="bg-surface-high">
                   <tr>
@@ -239,6 +271,35 @@ function YonetimPage() {
                 </tbody>
               </table>
             </div>
+            <ul className="md:hidden space-y-2">
+              {students.map((student) => {
+                const currentCoach = coaches.find((c) => c.email === student.coachEmail);
+                const error = rowErrors[student.id];
+                return (
+                  <li key={student.id} className="rounded-lg border border-outline-variant bg-surface-lowest p-4 space-y-2">
+                    <p className="font-medium text-foreground">{student.name}</p>
+                    <p className="text-xs text-secondary break-all">
+                      Mevcut koç: {currentCoach ? `${currentCoach.name} (${currentCoach.email})` : "Atanmamış"}
+                    </p>
+                    <label className="block text-xs font-mono uppercase text-secondary" htmlFor={`koc-m-${student.id}`}>Yeni koç</label>
+                    <select
+                      id={`koc-m-${student.id}`}
+                      value={student.coachEmail ?? ""}
+                      onChange={(e) => handleAssign(student.id, e.target.value || null)}
+                      className="w-full md:flex-1 md:min-w-[200px] rounded-md border border-outline-variant bg-surface-lowest px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                    >
+                      {coachOptions.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                    {error && <p className="text-xs text-destructive">{error}</p>}
+                  </li>
+                );
+              })}
+            </ul>
+            </>
           )}
         </section>
       </div>
