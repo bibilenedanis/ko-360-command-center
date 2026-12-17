@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { byDate, type ExamAnalysis, type ExamRecord, type KindAnalysis } from "@/lib/exams/analysis";
-import { deleteExam } from "@/lib/exams/exams.server";
-import { calcNet } from "@/lib/exams/catalog";
+import { byDate, TOPIC_SOURCE_LABEL, type ExamAnalysis, type ExamRecord, type KindAnalysis } from "@/lib/exams/analysis";
+import { approveExamTopics, deleteExam } from "@/lib/exams/exams.server";
+import { calcNet, subjectDef } from "@/lib/exams/catalog";
 import { formatShortDateTR } from "@/lib/ui/labels";
 import { cn } from "@/lib/utils";
 
@@ -120,16 +120,78 @@ export function TopicGaps({ analysis, limit = 12 }: { analysis: ExamAnalysis; li
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-[11px] text-on-surface-variant">Son 5 denemede yanlış yapılan konu olarak işaretlenme sayısı.</p>
+          <p className="mt-2 text-[11px] text-on-surface-variant">Son 5 denemede koçun onayladığı eksik konu sayısı.</p>
         </>
       ) : (
-        <p className="text-sm text-on-surface-variant">Henüz eksik konu işaretlenmemiş. Deneme girerken her ders için "Eksik konular" seçilirse burada çıkar.</p>
+        <p className="text-sm text-on-surface-variant">Henüz onaylı eksik konu yok. Konular karneden, şablondan veya soru fotoğrafından gelir; koç onaylayınca burada çıkar.</p>
       )}
     </Section>
   );
 }
 
-function ExamList({ exams, canDelete }: { exams: ExamRecord[]; canDelete: (e: ExamRecord) => boolean }) {
+/** Koç: öğrencinin girdiği konu önerilerini seçer, gerekirse listeden ekler ve onaylar. */
+function TopicApproval({ exam }: { exam: ExamRecord }) {
+  const router = useRouter();
+  const [sel, setSel] = useState<Record<string, string[]>>(() =>
+    Object.fromEntries(exam.rows.map((r) => [r.s, [...(r.t ?? []), ...(r.p ?? []).map((x) => x.t)]])),
+  );
+  const [busy, setBusy] = useState(false);
+  const toggle = (s: string, t: string) => setSel((prev) => ({ ...prev, [s]: prev[s].includes(t) ? prev[s].filter((x) => x !== t) : [...prev[s], t] }));
+  const rows = exam.rows.filter((r) => (r.p?.length ?? 0) > 0 || (r.u?.length ?? 0) > 0);
+  return (
+    <div className="mt-2 space-y-2 border border-amber-300 bg-amber-50 p-3">
+      <p className="text-[12px] font-semibold text-amber-900">Konu önerileri onay bekliyor</p>
+      {rows.map((r) => {
+        const def = subjectDef(exam.kind, r.s);
+        const all = [...(r.t ?? []), ...(r.p ?? []).map((x) => x.t)];
+        const extra = sel[r.s].filter((t) => !all.includes(t));
+        return (
+          <div key={r.s} className="space-y-1">
+            <p className="text-[12px] text-on-surface">{r.s}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {[...all, ...extra].map((t) => {
+                const on = sel[r.s].includes(t);
+                const k = r.p?.find((x) => x.t === t)?.k;
+                return (
+                  <button key={t} type="button" aria-pressed={on} onClick={() => toggle(r.s, t)}
+                    className={cn("border px-2 py-0.5 text-[11px]", on ? "border-primary bg-primary text-on-primary" : "border-outline-variant text-on-surface-variant line-through")}>
+                    {t}{k ? ` · ${TOPIC_SOURCE_LABEL[k]}` : ""}
+                  </button>
+                );
+              })}
+            </div>
+            {r.u?.length ? <p className="text-[11px] text-on-surface-variant">Karnede eşleşmeyen: {r.u.join(", ")}</p> : null}
+            {def && (
+              <select aria-label={`${r.s} konu ekle`} value="" onChange={(e) => e.target.value && toggle(r.s, e.target.value)}
+                className="w-full border border-outline-variant bg-surface-lowest px-2 py-1 text-[12px]">
+                <option value="">+ Listeden konu ekle</option>
+                {def.topics.filter((t) => !sel[r.s].includes(t)).map((t) => <option key={t} value={t}>{t}</option>)}
+              </select>
+            )}
+          </div>
+        );
+      })}
+      <button type="button" disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          try {
+            await approveExamTopics({ data: { examId: exam.id, rows: Object.entries(sel).map(([s, t]) => ({ s, t })) } });
+            toast.success("Konular onaylandı; analize eklendi.");
+            void router.invalidate();
+          } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Onaylanamadı.");
+          } finally {
+            setBusy(false);
+          }
+        }}
+        className="w-full bg-primary px-3 py-2 text-[12px] font-mono font-semibold text-on-primary disabled:opacity-50">
+        {busy ? "Kaydediliyor…" : "Seçili konuları onayla"}
+      </button>
+    </div>
+  );
+}
+
+function ExamList({ exams, canDelete, canApprove }: { exams: ExamRecord[]; canDelete: (e: ExamRecord) => boolean; canApprove: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   return (
@@ -139,7 +201,10 @@ function ExamList({ exams, canDelete }: { exams: ExamRecord[]; canDelete: (e: Ex
           <li key={e.id} className="py-2">
             <details>
               <summary className="flex cursor-pointer items-baseline justify-between gap-3 text-sm">
-                <span className="min-w-0 truncate text-on-surface">{e.title}</span>
+                <span className="min-w-0 truncate text-on-surface">
+                  {e.title}
+                  {e.pending && <span className="ml-2 border border-amber-400 bg-amber-50 px-1.5 py-0.5 text-[10px] font-mono text-amber-900">{canApprove ? "Konu onayı bekliyor" : "Koç onayı bekliyor"}</span>}
+                </span>
                 <span className="shrink-0 font-mono text-[12px] tabular-nums text-on-surface-variant">
                   {e.kind} · {fmt(e.net)}/{e.totalQuestions}{e.date ? ` · ${formatShortDateTR(e.date)}` : ""}
                 </span>
@@ -149,10 +214,12 @@ function ExamList({ exams, canDelete }: { exams: ExamRecord[]; canDelete: (e: Ex
                   <li key={r.s}>
                     <span className="text-on-surface">{r.s}</span>: {r.d} D, {r.y} Y, {r.q - r.d - r.y} B → {fmt(calcNet(e.kind, r.d, r.y))} net
                     {r.t?.length ? <span> · eksik: {r.t.join(", ")}</span> : null}
+                    {!canApprove && r.p?.length ? <span> · onay bekleyen: {r.p.map((x) => x.t).join(", ")}</span> : null}
                   </li>
                 ))}
                 <li className="pt-1">{e.enteredBy === "Student" ? "Öğrenci girdi" : "Koç girdi"}</li>
               </ul>
+              {canApprove && e.pending && <TopicApproval exam={e} />}
               {canDelete(e) && (
                 <button
                   type="button"
@@ -183,7 +250,7 @@ function ExamList({ exams, canDelete }: { exams: ExamRecord[]; canDelete: (e: Ex
   );
 }
 
-export function ExamAnalysisPanel({ exams, analysis, canDelete }: { exams: ExamRecord[]; analysis: ExamAnalysis; canDelete: (e: ExamRecord) => boolean }) {
+export function ExamAnalysisPanel({ exams, analysis, canDelete, canApprove = false }: { exams: ExamRecord[]; analysis: ExamAnalysis; canDelete: (e: ExamRecord) => boolean; canApprove?: boolean }) {
   if (!exams.length) {
     return (
       <Section title="Deneme analizi">
@@ -196,7 +263,12 @@ export function ExamAnalysisPanel({ exams, analysis, canDelete }: { exams: ExamR
     <div className="space-y-4">
       {analysis.kinds.map((k) => <KindBlock key={k.kind} k={k} />)}
       <TopicGaps analysis={analysis} />
-      <ExamList exams={sorted} canDelete={canDelete} />
+      {canApprove && sorted.some((e) => e.pending) && (
+        <p className="border border-amber-300 bg-amber-50 px-3 py-2 text-[12px] text-amber-900">
+          {sorted.filter((e) => e.pending).length} denemede öğrencinin konu önerisi onay bekliyor. Deneme geçmişinde ilgili denemeyi açın.
+        </p>
+      )}
+      <ExamList exams={sorted} canDelete={canDelete} canApprove={canApprove} />
     </div>
   );
 }

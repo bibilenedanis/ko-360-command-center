@@ -161,7 +161,7 @@ function StudentProfilePage() {
               <NewExamButton studentId={student.id} />
               <NewAssessmentButton studentId={student.id} />
             </Toolbar>
-            <ExamAnalysisPanel exams={exams} analysis={examAnalysis} canDelete={() => true} />
+            <ExamAnalysisPanel exams={exams} analysis={examAnalysis} canDelete={() => true} canApprove />
             <AnalysisTab assessments={data.assessments.filter((a) => !examIds.has(a.id))} />
           </div>
         );

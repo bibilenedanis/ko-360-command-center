@@ -17,6 +17,7 @@ import { Route as NotionHealthRouteImport } from './routes/notion-health'
 import { Route as NotionSchemaRouteImport } from './routes/notion-schema'
 import { Route as OgrenciRouteImport } from './routes/ogrenci'
 import { Route as RaporlarRouteImport } from './routes/raporlar'
+import { Route as SablonlarRouteImport } from './routes/sablonlar'
 import { Route as ScheduleRouteImport } from './routes/schedule'
 import { Route as StudentsRouteImport } from './routes/students'
 import { Route as VeliPaneliRouteImport } from './routes/veli-paneli'
@@ -69,6 +70,11 @@ const OgrenciRoute = OgrenciRouteImport.update({
 const RaporlarRoute = RaporlarRouteImport.update({
   id: '/raporlar',
   path: '/raporlar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SablonlarRoute = SablonlarRouteImport.update({
+  id: '/sablonlar',
+  path: '/sablonlar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ScheduleRoute = ScheduleRouteImport.update({
@@ -146,6 +152,7 @@ export interface FileRoutesByFullPath {
   '/notion-schema': typeof NotionSchemaRoute
   '/ogrenci': typeof OgrenciRoute
   '/raporlar': typeof RaporlarRoute
+  '/sablonlar': typeof SablonlarRoute
   '/schedule': typeof ScheduleRoute
   '/students': typeof StudentsRoute
   '/veli-paneli': typeof VeliPaneliRoute
@@ -169,6 +176,7 @@ export interface FileRoutesByTo {
   '/notion-schema': typeof NotionSchemaRoute
   '/ogrenci': typeof OgrenciRoute
   '/raporlar': typeof RaporlarRoute
+  '/sablonlar': typeof SablonlarRoute
   '/schedule': typeof ScheduleRoute
   '/students': typeof StudentsRoute
   '/veli-paneli': typeof VeliPaneliRoute
@@ -193,6 +201,7 @@ export interface FileRoutesById {
   '/notion-schema': typeof NotionSchemaRoute
   '/ogrenci': typeof OgrenciRoute
   '/raporlar': typeof RaporlarRoute
+  '/sablonlar': typeof SablonlarRoute
   '/schedule': typeof ScheduleRoute
   '/students': typeof StudentsRoute
   '/veli-paneli': typeof VeliPaneliRoute
@@ -218,6 +227,7 @@ export interface FileRouteTypes {
     | '/notion-schema'
     | '/ogrenci'
     | '/raporlar'
+    | '/sablonlar'
     | '/schedule'
     | '/students'
     | '/veli-paneli'
@@ -241,6 +251,7 @@ export interface FileRouteTypes {
     | '/notion-schema'
     | '/ogrenci'
     | '/raporlar'
+    | '/sablonlar'
     | '/schedule'
     | '/students'
     | '/veli-paneli'
@@ -264,6 +275,7 @@ export interface FileRouteTypes {
     | '/notion-schema'
     | '/ogrenci'
     | '/raporlar'
+    | '/sablonlar'
     | '/schedule'
     | '/students'
     | '/veli-paneli'
@@ -288,6 +300,7 @@ export interface RootRouteChildren {
   NotionSchemaRoute: typeof NotionSchemaRoute
   OgrenciRoute: typeof OgrenciRoute
   RaporlarRoute: typeof RaporlarRoute
+  SablonlarRoute: typeof SablonlarRoute
   ScheduleRoute: typeof ScheduleRoute
   StudentsRoute: typeof StudentsRoute
   VeliPaneliRoute: typeof VeliPaneliRoute
@@ -359,6 +372,13 @@ declare module '@tanstack/react-router' {
       path: '/raporlar'
       fullPath: '/raporlar'
       preLoaderRoute: typeof RaporlarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sablonlar': {
+      id: '/sablonlar'
+      path: '/sablonlar'
+      fullPath: '/sablonlar'
+      preLoaderRoute: typeof SablonlarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/schedule': {
@@ -464,6 +484,7 @@ const rootRouteChildren: RootRouteChildren = {
   NotionSchemaRoute: NotionSchemaRoute,
   OgrenciRoute: OgrenciRoute,
   RaporlarRoute: RaporlarRoute,
+  SablonlarRoute: SablonlarRoute,
   ScheduleRoute: ScheduleRoute,
   StudentsRoute: StudentsRoute,
   VeliPaneliRoute: VeliPaneliRoute,
