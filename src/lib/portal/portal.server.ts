@@ -8,6 +8,7 @@ import { extractDate, extractRelationIds, extractSelect, extractTitle } from "@/
 import { queryAllReports, shareToken } from "@/lib/reports/reports.server";
 import { DAILY_LOGS_DB } from "./daily-logs.server";
 import { mondayOf } from "@/lib/plans/plan";
+import { studiedTopics } from "@/lib/progress/progress";
 export type { DailyLog } from "./daily-logs.server";
 
 type PortalUser = Extract<SessionUser, { signedIn: true }>;
@@ -29,7 +30,7 @@ function daysAgo(n: number): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(d);
 }
 
-async function studentSummary(studentId: string, user: SessionUser) {
+async function studentSummary(studentId: string, user: SessionUser, withStudied = false) {
   const profile = await loadStudentProfile(studentId, user);
   const today = todayIstanbul();
   const done = (s: string | null) => s === "Done" || s === "Completed";
@@ -57,12 +58,14 @@ async function studentSummary(studentId: string, user: SessionUser) {
       logDays: new Set(weekLogs.map((l) => l.date)).size,
     },
     today,
+    /** Yalnız öğrenci paneli: onaylı programlarda tamamlanan konu maddeleri (gelişim haritası için). */
+    studied: withStudied ? studiedTopics(profile.plans) : [],
   };
 }
 
 export const getStudentPortal = createServerFn({ method: "GET" }).handler(async () => {
   const user = await requirePortal("student");
-  const summary = await studentSummary(user.studentIds[0], user);
+  const summary = await studentSummary(user.studentIds[0], user, true);
   return { userName: user.name, ...summary };
 });
 
