@@ -366,6 +366,10 @@ Title: ${assessment.title}`;
     content += `\nResult: ${assessment.result}`;
   }
 
+  if (assessment.examSummary) {
+    content += `\n\nEXAM TREND AND TOPIC GAPS (computed from entered results; use only these numbers, do not invent topics or scores):\n${assessment.examSummary}`;
+  }
+
   return content;
 }
 

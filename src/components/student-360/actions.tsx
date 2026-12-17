@@ -76,7 +76,7 @@ function SelectInput({
   );
 }
 
-function FormSheet({
+export function FormSheet({
   triggerLabel,
   title,
   children,

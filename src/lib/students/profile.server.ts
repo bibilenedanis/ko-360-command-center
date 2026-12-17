@@ -23,6 +23,8 @@ import { requireStaff } from "@/lib/actions/access.server";
 import type { SessionUser } from "@/lib/auth/session.server";
 import { loadDailyLogs, type DailyLog } from "@/lib/portal/daily-logs.server";
 import { filterStudentsForUser } from "@/lib/auth/scope";
+import { pageToExam } from "@/lib/exams/exams.server";
+import type { ExamRecord } from "@/lib/exams/analysis";
 
 export interface StudentProfileRecord {
   id: string;
@@ -50,6 +52,8 @@ export interface StudentProfileData {
   tasks: StudentProfileRecord[];
   aiRecommendations: StudentProfileRecord[];
   dailyLogs: DailyLog[];
+  /** Ders bazlı girilmiş denemeler (Exam Kind dolu olan Assessments). */
+  exams: ExamRecord[];
   summary: {
     openGoals: number;
     activeSprints: number;
@@ -212,6 +216,8 @@ export async function loadStudentProfile(studentId: string, user: SessionUser): 
     })),
 
     dailyLogs: await dailyLogsP,
+
+    exams: assessments.map(pageToExam).filter((e): e is ExamRecord => e !== null),
 
     summary: {
       openGoals: goals.filter((page) =>

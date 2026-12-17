@@ -1,3 +1,4 @@
+import { analyzeExams, examSummaryText } from "@/lib/exams/analysis";
 import { fetchSessions } from "@/lib/notion/queries.server";
 import {
   extractDate,
@@ -219,10 +220,11 @@ function buildAssessment(
   return {
     id: a.id,
     title: a.title,
-    type: (a as any).type,
+    type: a.status,
     date: a.date,
-    score: (a as any).score,
-    result: (a as any).result,
+    score: a.detail,
+    result: null,
+    examSummary: examSummaryText(analyzeExams(profile.exams ?? [])),
   };
 }
 

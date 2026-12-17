@@ -85,6 +85,8 @@ export interface SessionContextAssessment {
   date: string | null;
   score: string | null;
   result: string | null;
+  /** Ders bazlı deneme trendi ve eksik konular (yalnız girilen verilerden hesaplanır). */
+  examSummary?: string | null;
 }
 
 export interface SessionContextRecommendation {

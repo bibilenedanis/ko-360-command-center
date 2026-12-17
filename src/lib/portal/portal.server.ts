@@ -45,6 +45,7 @@ async function studentSummary(studentId: string, user: SessionUser) {
     assessments: profile.assessments.slice(0, 5),
     tasks,
     logs,
+    exams: [...profile.exams].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? "")),
     week: {
       tasksDone: weekTasks.filter((t) => t.done).length,
       tasksTotal: weekTasks.length,
