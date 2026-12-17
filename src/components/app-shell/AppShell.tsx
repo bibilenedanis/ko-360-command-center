@@ -1,4 +1,3 @@
-import { KvkkFooterLink } from "@/components/kvkk/KvkkNotice";
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { Sidebar } from "./Sidebar";
@@ -38,7 +37,6 @@ export function AppShell({ children }: AppShellProps) {
       <TopNavigation onMenuClick={() => setMenuOpen(true)} />
       <main className="md:ml-64 pt-16 min-h-screen">
         <div className="max-w-7xl mx-auto px-4 py-6 md:px-8 md:py-12">{children}</div>
-        <KvkkFooterLink />
       </main>
     </div>
   );

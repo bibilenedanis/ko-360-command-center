@@ -58,7 +58,8 @@ function AyarlarPage() {
         <section className="border border-outline-variant bg-surface-lowest rounded-xl p-5 space-y-4">
           <h2 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-on-surface-variant">Hesap ve güvenlik</h2>
           <p className="text-sm text-on-surface-variant">
-            Adınızı, e-postanızı ve oturumlarınızı buradan yönetebilirsiniz.
+            Adınızı, e-postanızı ve oturumlarınızı buradan yönetebilirsiniz.{" "}
+            <Link to="/kvkk" className="text-primary hover:underline">KVKK Aydınlatma Metni</Link>
           </p>
           <div className="overflow-x-auto">
             <UserProfile

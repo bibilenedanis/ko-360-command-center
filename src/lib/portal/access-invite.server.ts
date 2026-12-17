@@ -6,6 +6,8 @@ import { assertStudentAccess } from "@/lib/actions/access.server";
 import { invalidateUserCache } from "@/lib/auth/session.server";
 import { createNotionClient } from "@/lib/notion/client.server";
 import { extractRelationIds } from "@/lib/notion/transformers";
+import { invalidateNotionCache } from "@/lib/notion/queries.server";
+import { getNotionConfig } from "@/lib/notion/config.server";
 
 type PortalRole = "student" | "parent";
 const sameId = (a: string, b: string) => a.replace(/-/g, "") === b.replace(/-/g, "");
@@ -21,14 +23,26 @@ function idsOf(meta: Record<string, unknown> | undefined): string[] {
   return typeof meta?.studentId === "string" ? [meta.studentId as string] : [];
 }
 
-async function parentEmails(student: any): Promise<string[]> {
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Öğrenci kaydına bağlı veliler (ad ve kayıtlı e-posta). */
+async function linkedParents(student: any): Promise<{ id: string; name: string; email: string | null }[]> {
   const ids = extractRelationIds(student.properties ?? {}, "Parents");
   const c = createNotionClient();
   if (!c.ok || !ids.length) return [];
   const pages = await Promise.all(ids.map((id) => c.client.pages.retrieve({ page_id: id }).catch(() => null)));
   return pages
-    .map((p: any) => (p?.properties?.Email?.type === "email" ? p.properties.Email.email : null))
-    .filter((e): e is string => !!e);
+    .filter((p: any) => p && !p.in_trash && !p.archived)
+    .map((p: any) => ({
+      id: p.id as string,
+      name: (p.properties?.Parent?.title ?? []).map((t: any) => t.plain_text).join("") || "Veli",
+      email: p.properties?.Email?.type === "email" ? p.properties.Email.email ?? null : null,
+    }));
+}
+
+function studentEmailOf(student: any): string | null {
+  const e = student?.properties?.Email;
+  return e?.type === "email" ? e.email ?? null : null;
 }
 
 /** Öğrenci 360: bu öğrenciye bağlı öğrenci/veli hesapları ve bekleyen davetler. */
@@ -41,10 +55,10 @@ export const listPortalAccess = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const { student } = await assertStudentAccess(data.studentId);
     const clerk = clerkClient();
-    const [users, invitations, suggested] = await Promise.all([
+    const [users, invitations, parents] = await Promise.all([
       clerk.users.getUserList({ limit: 200 }),
       clerk.invitations.getInvitationList({ status: "pending" } as any),
-      parentEmails(student),
+      linkedParents(student),
     ]);
     const userList = (users as any).data ?? users;
     const invList = (invitations as any).data ?? invitations;
@@ -54,7 +68,7 @@ export const listPortalAccess = createServerFn({ method: "GET" })
     const pending = invList
       .filter((i: any) => ["student", "parent"].includes(i.publicMetadata?.role) && idsOf(i.publicMetadata).some((id) => sameId(id, data.studentId)))
       .map((i: any) => ({ id: i.id, email: i.emailAddress, role: i.publicMetadata.role as PortalRole }));
-    return { accounts, pending, suggestedParentEmail: suggested[0] ?? null };
+    return { accounts, pending, studentEmail: studentEmailOf(student), parents };
   });
 
 /** Koç, öğrenciyi veya veliyi e-postayla davet eder; hesap varsa öğrenci kaydı hesaba eklenir. */
@@ -64,7 +78,7 @@ export const invitePortalUser = createServerFn({ method: "POST" })
     if (typeof x?.studentId !== "string") throw new Error("Öğrenci gerekli.");
     if (x.role !== "student" && x.role !== "parent") throw new Error("Rol geçersiz.");
     const email = typeof x.email === "string" ? x.email.trim().toLowerCase() : "";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Geçerli bir e-posta girin.");
+    if (!EMAIL_RE.test(email)) throw new Error("Geçerli bir e-posta girin.");
     return { studentId: x.studentId, email, role: x.role as PortalRole };
   })
   .handler(async ({ data }) => {
@@ -129,5 +143,30 @@ export const removePortalAccess = createServerFn({ method: "POST" })
       }
     }
     await logAudit("Portal erişimi kaldırma", data.studentId, data.userId ?? data.invitationId ?? "");
+    return { ok: true };
+  });
+
+/** Koç, öğrencinin veya bağlı velinin e-postasını kayda yazar (davet bu adrese gider). */
+export const saveContactEmail = createServerFn({ method: "POST" })
+  .validator((d: unknown) => {
+    const x = d as { studentId?: unknown; parentId?: unknown; email?: unknown };
+    if (typeof x?.studentId !== "string") throw new Error("Öğrenci gerekli.");
+    const email = typeof x.email === "string" ? x.email.trim().toLowerCase() : "";
+    if (!EMAIL_RE.test(email)) throw new Error("Geçerli bir e-posta girin.");
+    return { studentId: x.studentId, parentId: typeof x.parentId === "string" ? x.parentId : null, email };
+  })
+  .handler(async ({ data }) => {
+    const { student } = await assertStudentAccess(data.studentId);
+    const c = createNotionClient();
+    if (!c.ok) throw new Error(c.message);
+    let pageId = student.id as string;
+    if (data.parentId) {
+      const linked = extractRelationIds((student as any).properties ?? {}, "Parents");
+      if (!linked.some((id) => sameId(id, data.parentId!))) throw new Error("Veli bu öğrenciye bağlı değil.");
+      pageId = data.parentId;
+    }
+    await c.client.pages.update({ page_id: pageId, properties: { Email: { email: data.email } } as any });
+    if (!data.parentId) invalidateNotionCache(getNotionConfig().studentsDatabaseId);
+    await logAudit("İletişim e-postası", `${data.parentId ? "veli" : "öğrenci"} → ${data.studentId}`, data.email);
     return { ok: true };
   });
