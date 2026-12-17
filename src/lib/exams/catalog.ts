@@ -4,6 +4,8 @@
  * Konular: LGS için MEB 2026-2027 8. sınıf yıllık planları; TYT/AYT için ÖSYM 2026 YKS kılavuzunun esas aldığı MEB kazanım belgesi (TYT/AYT ayrımı yerleşik uygulamaya göre). 2027 belgeleri çıkınca yeniden karşılaştırılmalı.
  * TYT/AYT'de Matematik satırı geometriyi de kapsar (40 soru); geometri konuları "Geometri: " önekiyle listelenir.
  */
+import { MAARIF_TOPICS } from "./maarif";
+
 export const EXAM_KINDS = ["LGS", "TYT", "AYT"] as const;
 export type ExamKind = (typeof EXAM_KINDS)[number];
 
@@ -46,14 +48,59 @@ export const EXAM_CATALOG: Record<ExamKind, ExamSubjectDef[]> = {
   ],
 };
 
+/**
+ * Konu listesinin dayandığı öğretim programı.
+ * 2026-27'de Maarif Modeli 5, 6, 7 ve hazırlık, 9, 10, 11. sınıflarda; 8. ve 12. sınıflar 2018 programıyla okuyor (MEB).
+ * Bu yüzden LGS 2027 ve YKS 2027 adayları (8., 12. sınıf, mezun) mevcut listeyi; daha küçük sınıflar Maarif listesini görür.
+ * "all": iki listenin birleşimi (kayıt doğrulama ve yayın şablonları için).
+ */
+export const CURRICULA = ["2018", "maarif"] as const;
+export type Curriculum = (typeof CURRICULA)[number];
+export type CurriculumOrAll = Curriculum | "all";
+
+export const CURRICULUM_LABEL: Record<Curriculum, string> = {
+  "2018": "Mevcut program",
+  maarif: "Maarif Modeli",
+};
+
+const MAARIF_GRADES = new Set([5, 6, 7, 9, 10, 11]);
+
+/** Öğrencinin sınıfından konu programı. Sınıf bilinmiyorsa veya mezunsa mevcut program. */
+export function curriculumForGrade(grade: string | null | undefined): Curriculum {
+  if (!grade) return "2018";
+  if (/haz[ıi]rl[ıi]k/i.test(grade)) return "maarif";
+  const n = Number.parseInt(grade, 10);
+  return MAARIF_GRADES.has(n) ? "maarif" : "2018";
+}
+
+function maarifTopics(kind: ExamKind, name: string): string[] | undefined {
+  const t = MAARIF_TOPICS[kind]?.[name];
+  return t && t.length ? t : undefined;
+}
+
+/** Sınav türünün dersleri, seçilen programın konularıyla. Maarif'te listesi olmayan ders mevcut listeyle kalır. */
+export function catalog(kind: ExamKind, cur: CurriculumOrAll = "2018"): ExamSubjectDef[] {
+  if (cur === "2018") return EXAM_CATALOG[kind];
+  return EXAM_CATALOG[kind].map((s) => {
+    const m = maarifTopics(kind, s.name);
+    if (!m) return s;
+    return { ...s, topics: cur === "maarif" ? m : [...new Set([...s.topics, ...m])] };
+  });
+}
+
+/** Bu ders için iki programdaki tüm konular (kayıtlı denemeleri doğrularken). */
+export function knownTopics(kind: ExamKind, name: string): string[] {
+  return catalog(kind, "all").find((s) => s.name === name)?.topics ?? [];
+}
+
 export const WRONG_PER_PENALTY: Record<ExamKind, number> = { LGS: 3, TYT: 4, AYT: 4 };
 
 export function isExamKind(v: unknown): v is ExamKind {
   return typeof v === "string" && (EXAM_KINDS as readonly string[]).includes(v);
 }
 
-export function subjectDef(kind: ExamKind, name: string): ExamSubjectDef | undefined {
-  return EXAM_CATALOG[kind].find((s) => s.name === name);
+export function subjectDef(kind: ExamKind, name: string, cur: CurriculumOrAll = "2018"): ExamSubjectDef | undefined {
+  return catalog(kind, cur).find((s) => s.name === name);
 }
 
 export function calcNet(kind: ExamKind, correct: number, wrong: number): number {

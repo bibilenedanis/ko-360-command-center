@@ -40,7 +40,7 @@ async function studentSummary(studentId: string, user: SessionUser, withStudied 
   const logs = profile.dailyLogs;
   const weekLogs = logs.filter((l) => l.date >= weekStart);
   return {
-    student: { id: profile.student.id, name: profile.student.name },
+    student: { id: profile.student.id, name: profile.student.name, grade: profile.student.grade ?? null },
     goals: profile.goals.filter((g) => g.status !== "Cancelled"),
     sprints: profile.sprints.filter((s) => s.status === "Active" || s.status === "In Progress" || s.status === "Planned"),
     sessions: profile.sessions,

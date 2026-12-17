@@ -1,3 +1,4 @@
+import { curriculumForGrade } from "@/lib/exams/catalog";
 import { createServerFn } from "@tanstack/react-start";
 import { getCurrentUser } from "@/lib/auth/session.server";
 import { assertStudentAccess, requireStaff } from "@/lib/actions/access.server";
@@ -165,7 +166,7 @@ async function buildContext(studentId: string, studentPage: RawNotionPage, weekS
 }
 
 export function buildPrompt(ctx: PlanContext) {
-  const topics = subjectTopics(ctx.track);
+  const topics = subjectTopics(ctx.track, curriculumForGrade(ctx.grade));
   const kinds = ctx.track === "LGS" ? ["LGS"] : ["TYT", "AYT"];
   const subjects = ctx.analysis.kinds.filter((k) => kinds.includes(k.kind)).flatMap((k) => k.subjects.map((s) => ({ sinav: k.kind, ders: s.subject, basari_yuzde: s.ratePct, son_degisim: s.delta })));
   const gaps = ctx.analysis.topicGaps.filter((g) => kinds.includes(g.kind)).slice(0, 12).map((g) => ({ ders: g.subject, konu: g.topic, kac_denemede: `${g.count}/${g.exams}` }));

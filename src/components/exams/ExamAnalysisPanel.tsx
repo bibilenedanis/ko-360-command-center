@@ -3,7 +3,7 @@ import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { byDate, TOPIC_SOURCE_LABEL, type ExamAnalysis, type ExamRecord, type KindAnalysis } from "@/lib/exams/analysis";
 import { approveExamTopics, deleteExam } from "@/lib/exams/exams.server";
-import { calcNet, subjectDef } from "@/lib/exams/catalog";
+import { calcNet, subjectDef, type Curriculum } from "@/lib/exams/catalog";
 import { formatShortDateTR } from "@/lib/ui/labels";
 import { cn } from "@/lib/utils";
 
@@ -130,7 +130,7 @@ export function TopicGaps({ analysis, limit = 12 }: { analysis: ExamAnalysis; li
 }
 
 /** Koç: öğrencinin girdiği konu önerilerini seçer, gerekirse listeden ekler ve onaylar. */
-function TopicApproval({ exam }: { exam: ExamRecord }) {
+function TopicApproval({ exam, curriculum }: { exam: ExamRecord; curriculum: Curriculum }) {
   const router = useRouter();
   const [sel, setSel] = useState<Record<string, string[]>>(() =>
     Object.fromEntries(exam.rows.map((r) => [r.s, [...(r.t ?? []), ...(r.p ?? []).map((x) => x.t)]])),
@@ -142,7 +142,7 @@ function TopicApproval({ exam }: { exam: ExamRecord }) {
     <div className="mt-2 space-y-2 border border-amber-300 bg-amber-50 p-3">
       <p className="text-[12px] font-semibold text-amber-900">Konu önerileri onay bekliyor</p>
       {rows.map((r) => {
-        const def = subjectDef(exam.kind, r.s);
+        const def = subjectDef(exam.kind, r.s, curriculum);
         const all = [...(r.t ?? []), ...(r.p ?? []).map((x) => x.t)];
         const extra = sel[r.s].filter((t) => !all.includes(t));
         return (
@@ -191,7 +191,7 @@ function TopicApproval({ exam }: { exam: ExamRecord }) {
   );
 }
 
-function ExamList({ exams, canDelete, canApprove }: { exams: ExamRecord[]; canDelete: (e: ExamRecord) => boolean; canApprove: boolean }) {
+function ExamList({ exams, canDelete, canApprove, curriculum }: { exams: ExamRecord[]; canDelete: (e: ExamRecord) => boolean; canApprove: boolean; curriculum: Curriculum }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   return (
@@ -219,7 +219,7 @@ function ExamList({ exams, canDelete, canApprove }: { exams: ExamRecord[]; canDe
                 ))}
                 <li className="pt-1">{e.enteredBy === "Student" ? "Öğrenci girdi" : "Koç girdi"}</li>
               </ul>
-              {canApprove && e.pending && <TopicApproval exam={e} />}
+              {canApprove && e.pending && <TopicApproval exam={e} curriculum={curriculum} />}
               {canDelete(e) && (
                 <button
                   type="button"
@@ -250,7 +250,7 @@ function ExamList({ exams, canDelete, canApprove }: { exams: ExamRecord[]; canDe
   );
 }
 
-export function ExamAnalysisPanel({ exams, analysis, canDelete, canApprove = false }: { exams: ExamRecord[]; analysis: ExamAnalysis; canDelete: (e: ExamRecord) => boolean; canApprove?: boolean }) {
+export function ExamAnalysisPanel({ exams, analysis, canDelete, canApprove = false, curriculum = "2018" }: { exams: ExamRecord[]; analysis: ExamAnalysis; canDelete: (e: ExamRecord) => boolean; canApprove?: boolean; curriculum?: Curriculum }) {
   if (!exams.length) {
     return (
       <Section title="Deneme analizi">
@@ -268,7 +268,7 @@ export function ExamAnalysisPanel({ exams, analysis, canDelete, canApprove = fal
           {sorted.filter((e) => e.pending).length} denemede öğrencinin konu önerisi onay bekliyor. Deneme geçmişinde ilgili denemeyi açın.
         </p>
       )}
-      <ExamList exams={sorted} canDelete={canDelete} canApprove={canApprove} />
+      <ExamList exams={sorted} canDelete={canDelete} canApprove={canApprove} curriculum={curriculum} />
     </div>
   );
 }

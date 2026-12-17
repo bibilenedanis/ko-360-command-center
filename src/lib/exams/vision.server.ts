@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getCurrentUser } from "@/lib/auth/session.server";
-import { EXAM_CATALOG, isExamKind, type ExamKind } from "./catalog";
+import { CURRICULA, EXAM_CATALOG, catalog, isExamKind, type Curriculum, type ExamKind } from "./catalog";
+
+const curOf = (v: unknown): Curriculum => ((CURRICULA as readonly string[]).includes(v as string) ? (v as Curriculum) : "2018");
 import { mapKarne, mapTemplateRows } from "./topicmatch";
 import { parseLooseJson } from "@/lib/plans/plan";
 
@@ -78,12 +80,12 @@ export const readKarne = createServerFn({ method: "POST" })
   .validator((d: unknown) => {
     const x = (d ?? {}) as Record<string, unknown>;
     if (!isExamKind(x.kind)) throw new Error("Sınav türünü seçin.");
-    return { kind: x.kind as ExamKind, images: validImages(x.images) };
+    return { kind: x.kind as ExamKind, cur: curOf(x.curriculum), images: validImages(x.images) };
   })
   .handler(async ({ data }) => {
     await requireReader();
     const raw = (await callVision(KARNE_PROMPT, data.images)) as Record<string, unknown>;
-    const mapped = mapKarne(data.kind, raw);
+    const mapped = mapKarne(data.kind, raw, data.cur);
     if (!mapped.rows.length && !mapped.groups.length && !mapped.topics.length) {
       throw new Error("Karnede ders sonucu bulunamadı. Sınav türünü ve fotoğrafı kontrol edin.");
     }
@@ -96,11 +98,12 @@ export const detectQuestionTopic = createServerFn({ method: "POST" })
     const x = (d ?? {}) as Record<string, unknown>;
     if (!isExamKind(x.kind)) throw new Error("Sınav türünü seçin.");
     const subject = typeof x.subject === "string" && EXAM_CATALOG[x.kind as ExamKind].some((s) => s.name === x.subject) ? (x.subject as string) : null;
-    return { kind: x.kind as ExamKind, subject, images: validImages(x.image) };
+    return { kind: x.kind as ExamKind, subject, cur: curOf(x.curriculum), images: validImages(x.image) };
   })
   .handler(async ({ data }) => {
     await requireReader();
-    const subjects = data.subject ? EXAM_CATALOG[data.kind].filter((s) => s.name === data.subject) : EXAM_CATALOG[data.kind];
+    const all = catalog(data.kind, data.cur);
+    const subjects = data.subject ? all.filter((s) => s.name === data.subject) : all;
     const list = Object.fromEntries(subjects.map((s) => [s.name, s.topics]));
     const prompt = `Görüntüde bir ${data.kind} sorusu var. Sorunun hangi derse ve konuya ait olduğunu belirle.
 Ders ve konu adını AŞAĞIDAKİ listeden birebir seç; listede uygun konu yoksa konu için null yaz. Emin değilsen guven "dusuk" yaz. Soruyu çözme.
@@ -108,7 +111,7 @@ Liste: ${JSON.stringify(list)}
 Sadece şu JSON'u döndür: {"ders":"...","konu":"...","guven":"yuksek|orta|dusuk","gerekce":"en fazla 1 kısa cümle"}`;
     const j = (await callVision(prompt, data.images, 400)) as Record<string, unknown>;
     const s = subjects.find((x) => x.name === j.ders)?.name ?? (data.subject ?? null);
-    const def = s ? EXAM_CATALOG[data.kind].find((x) => x.name === s) : undefined;
+    const def = s ? all.find((x) => x.name === s) : undefined;
     const topic = def && typeof j.konu === "string" && def.topics.includes(j.konu) ? j.konu : null;
     const confidence = j.guven === "yuksek" || j.guven === "orta" ? (j.guven as "yuksek" | "orta") : "dusuk";
     const reason = typeof j.gerekce === "string" ? j.gerekce.slice(0, 200) : "";

@@ -18,6 +18,7 @@ import { NewExamButton } from "@/components/exams/NewExamButton";
 import { PlanTab } from "@/components/plans/PlanTab";
 import { analyzeExams } from "@/lib/exams/analysis";
 import { GelisimAlani } from "@/components/portal/GelisimAlani";
+import { curriculumForGrade } from "@/lib/exams/catalog";
 import { studiedTopics } from "@/lib/progress/progress";
 import { HistoryTab } from "@/components/student-360/HistoryTab";
 import {
@@ -160,12 +161,13 @@ function StudentProfilePage() {
         return (
           <div className="space-y-4">
             <Toolbar>
-              <NewExamButton studentId={student.id} />
+              <NewExamButton studentId={student.id} curriculum={curriculumForGrade(student.grade)} />
               <NewAssessmentButton studentId={student.id} />
             </Toolbar>
-            <ExamAnalysisPanel exams={exams} analysis={examAnalysis} canDelete={() => true} canApprove />
+            <ExamAnalysisPanel exams={exams} analysis={examAnalysis} canDelete={() => true} canApprove curriculum={curriculumForGrade(student.grade)} />
             <GelisimAlani
               mode="coach"
+              curriculum={curriculumForGrade(student.grade)}
               exams={exams}
               studied={studiedTopics(data.plans ?? [])}
               plan={[...(data.plans ?? [])].filter((p) => p.status === "Approved").sort((a, b) => b.weekStart.localeCompare(a.weekStart))[0] ?? null}

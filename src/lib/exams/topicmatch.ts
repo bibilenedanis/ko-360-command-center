@@ -3,7 +3,7 @@
  * Bilinçli olarak AI kullanmaz: AI yalnız görüntüdeki yazıyı aktarır, eşleme burada kuralla yapılır.
  * Eşleşmeyen ad tahmin edilmez; "eşleşmeyen" olarak döner ve koça bırakılır.
  */
-import { EXAM_CATALOG, type ExamKind } from "./catalog";
+import { EXAM_CATALOG, catalog, type CurriculumOrAll, type ExamKind } from "./catalog";
 
 export function norm(s: string): string {
   return s
@@ -116,8 +116,8 @@ export function topicScore(raw: string, candidate: string): number {
 const ACCEPT = 0.5;
 
 /** Bir dersin konu listesinde en iyi eşleşme; belirsiz veya zayıfsa null. */
-export function matchTopic(kind: ExamKind, subject: string, raw: string, geometry = false): string | null {
-  const def = EXAM_CATALOG[kind].find((s) => s.name === subject);
+export function matchTopic(kind: ExamKind, subject: string, raw: string, geometry = false, cur: CurriculumOrAll = "2018"): string | null {
+  const def = catalog(kind, cur).find((s) => s.name === subject);
   if (!def) return null;
   let pool = def.topics;
   if (geometry) {
@@ -133,9 +133,9 @@ export function matchTopic(kind: ExamKind, subject: string, raw: string, geometr
 }
 
 /** Ders adı bir grup ya da bilinmiyorsa, aday derslerde arar; tek net sonuç varsa döner. */
-export function matchTopicAnywhere(kind: ExamKind, subjects: string[], raw: string, geometry = false): { s: string; t: string } | null {
+export function matchTopicAnywhere(kind: ExamKind, subjects: string[], raw: string, geometry = false, cur: CurriculumOrAll = "2018"): { s: string; t: string } | null {
   const hits = subjects
-    .map((s) => ({ s, t: matchTopic(kind, s, raw, geometry) }))
+    .map((s) => ({ s, t: matchTopic(kind, s, raw, geometry, cur) }))
     .filter((h): h is { s: string; t: string } => !!h.t)
     .map((h) => ({ ...h, score: topicScore(raw, h.t) }))
     .sort((a, b) => b.score - a.score);
@@ -167,7 +167,7 @@ const num = (v: unknown): number | null => {
 };
 const str = (v: unknown) => (typeof v === "string" ? v.trim().slice(0, 160) : "");
 
-export function mapKarne(kind: ExamKind, raw: KarneRaw): KarneMapped {
+export function mapKarne(kind: ExamKind, raw: KarneRaw, cur: CurriculumOrAll = "2018"): KarneMapped {
   const out: KarneMapped = { title: str(raw.sinav), rows: [], groups: [], topics: [], unmatched: [], unknownSubjects: [] };
   const allSubjects = EXAM_CATALOG[kind].map((s) => s.name);
   const seen = new Set<string>();
@@ -205,11 +205,11 @@ export function mapKarne(kind: ExamKind, raw: KarneRaw): KarneMapped {
     const res = resolveSubject(kind, subj);
     let hit: { s: string; t: string } | null = null;
     if (res.type === "subject") {
-      const t = matchTopic(kind, res.subject, topic, !!res.geometry);
+      const t = matchTopic(kind, res.subject, topic, !!res.geometry, cur);
       hit = t ? { s: res.subject, t } : null;
     } else {
       const pool = res.type === "group" ? res.subjects : allSubjects;
-      hit = matchTopicAnywhere(kind, pool, topic, /^geometri/i.test(norm(subj)));
+      hit = matchTopicAnywhere(kind, pool, topic, /^geometri/i.test(norm(subj)), cur);
     }
     if (hit) {
       const key = `${hit.s}|${hit.t}`;
@@ -244,7 +244,7 @@ export interface TemplateMapRaw {
 }
 
 /** Konu tablosu dökümünü şablon haritasına çevirir: ders → soru başına konu (null = bilinmiyor). */
-export function mapTemplateRows(kind: ExamKind, raw: TemplateMapRaw, base?: Record<string, (string | null)[]>) {
+export function mapTemplateRows(kind: ExamKind, raw: TemplateMapRaw, base?: Record<string, (string | null)[]>, cur: CurriculumOrAll = "all") {
   const map: Record<string, (string | null)[]> = {};
   for (const s of EXAM_CATALOG[kind]) map[s.name] = base?.[s.name]?.slice(0, s.questions) ?? Array(s.questions).fill(null);
   for (const s of EXAM_CATALOG[kind]) while (map[s.name].length < s.questions) map[s.name].push(null);
@@ -273,7 +273,7 @@ export function mapTemplateRows(kind: ExamKind, raw: TemplateMapRaw, base?: Reco
       unmatched.push({ subject: subj, no, topic });
       continue;
     }
-    const t = matchTopic(kind, res.subject, topic, !!res.geometry);
+    const t = matchTopic(kind, res.subject, topic, !!res.geometry, cur);
     if (t) {
       arr[no - 1] = t;
       filled++;

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { EXAM_CATALOG, EXAM_KINDS, calcNet, type ExamKind } from "@/lib/exams/catalog";
+import { CURRICULUM_LABEL, EXAM_CATALOG, EXAM_KINDS, calcNet, catalog, type Curriculum, type ExamKind } from "@/lib/exams/catalog";
 import { saveExam } from "@/lib/exams/exams.server";
 import { detectQuestionTopic, readKarne } from "@/lib/exams/vision.server";
 import { listExamTemplates, type ExamTemplate } from "@/lib/exams/templates.server";
@@ -49,7 +49,7 @@ function ModeTabs({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void })
 }
 
 /** Soru fotoğrafından konu önerisi (tek soru). */
-function QuestionPhotoButton({ kind, subject, onTopic }: { kind: ExamKind; subject: string; onTopic: (t: string) => void }) {
+function QuestionPhotoButton({ kind, subject, curriculum, onTopic }: { kind: ExamKind; subject: string; curriculum: Curriculum; onTopic: (t: string) => void }) {
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   return (
@@ -62,7 +62,7 @@ function QuestionPhotoButton({ kind, subject, onTopic }: { kind: ExamKind; subje
           setBusy(true);
           try {
             const [image] = await filesToImages(f, 1);
-            const r = await detectQuestionTopic({ data: { kind, subject, image } });
+            const r = await detectQuestionTopic({ data: { kind, subject, image, curriculum } });
             if (r.topic) {
               onTopic(r.topic);
               toast.success(`Önerilen konu: ${r.topic}${r.reason ? ` — ${r.reason}` : ""}`);
@@ -83,7 +83,7 @@ function QuestionPhotoButton({ kind, subject, onTopic }: { kind: ExamKind; subje
 }
 
 /** Ders bazlı deneme girişi. Koç için studentId verilir; öğrenci kendi hesabıyla girer. */
-export function ExamForm({ studentId, today, defaultKind = "LGS", onSaved }: { studentId?: string; today: string; defaultKind?: ExamKind; onSaved?: () => void }) {
+export function ExamForm({ studentId, today, defaultKind = "LGS", curriculum = "2018", onSaved }: { studentId?: string; today: string; defaultKind?: ExamKind; /** Konu listesinin programı (öğrencinin sınıfından). */ curriculum?: Curriculum; onSaved?: () => void }) {
   const router = useRouter();
   const isCoach = !!studentId;
   const [mode, setMode] = useState<Mode>("karne");
@@ -98,7 +98,7 @@ export function ExamForm({ studentId, today, defaultKind = "LGS", onSaved }: { s
   const [templateId, setTemplateId] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const subjects = EXAM_CATALOG[kind];
+  const subjects = catalog(kind, curriculum);
   const template = templates?.find((t) => t.id === templateId) ?? null;
 
   useEffect(() => {
@@ -147,7 +147,7 @@ export function ExamForm({ studentId, today, defaultKind = "LGS", onSaved }: { s
     setNotes([]);
     try {
       const images = await filesToImages(files, 3);
-      const m = await readKarne({ data: { kind, images } });
+      const m = await readKarne({ data: { kind, images, curriculum } });
       const next = emptyRows(kind);
       for (const r of m.rows) {
         const cur = next[r.s];
@@ -246,6 +246,10 @@ export function ExamForm({ studentId, today, defaultKind = "LGS", onSaved }: { s
         </label>
       </div>
 
+      {curriculum === "maarif" && (
+        <p className="text-[11px] text-on-surface-variant">Konu listesi: {CURRICULUM_LABEL.maarif} (öğrencinin sınıfına göre).</p>
+      )}
+
       <ModeTabs mode={mode} setMode={(m) => { setMode(m); if (m !== mode) reset(kind); }} />
 
       {mode === "karne" && (
@@ -328,7 +332,7 @@ export function ExamForm({ studentId, today, defaultKind = "LGS", onSaved }: { s
                       )}
                       {r.u.length > 0 && <p className="text-[11px] text-on-surface-variant">Karnede eşleşmeyen: {r.u.join(", ")}</p>}
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                        <QuestionPhotoButton kind={kind} subject={s.name} onTopic={(t) => addTopic(s.name, t, "foto")} />
+                        <QuestionPhotoButton kind={kind} subject={s.name} curriculum={curriculum} onTopic={(t) => addTopic(s.name, t, "foto")} />
                         {isCoach && (
                           <button type="button" onClick={() => set(s.name, { open: !r.open })} className="text-[11px] font-mono text-primary">
                             {r.open ? "▾" : "▸"} Konu listesinden seç

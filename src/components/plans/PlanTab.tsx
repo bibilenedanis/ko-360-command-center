@@ -1,3 +1,4 @@
+import { curriculumForGrade } from "@/lib/exams/catalog";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -40,7 +41,7 @@ export function PlanTab({ studentId, plans, grade, examKinds }: { studentId: str
     setDirty(false);
   }, [plan?.id, plan?.items, week]);
 
-  const topics = useMemo(() => subjectTopics(track), [track]);
+  const topics = useMemo(() => subjectTopics(track, curriculumForGrade(grade)), [track, grade]);
   const subjects = [...Object.keys(topics), GENERAL_EXAM];
   const comp = completion(items);
 
