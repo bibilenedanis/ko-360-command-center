@@ -289,9 +289,11 @@ export const savePlan = createServerFn({ method: "POST" })
     if (data.approve && !data.items.length) throw new Error("Boş program onaylanamaz.");
     let status: "Draft" | "Approved" | undefined = data.approve ? "Approved" : undefined;
     let source: string | undefined;
+    let wasApproved = false;
     if (data.planId) {
       const { page, studentId } = await loadPlanPage(data.planId);
       if (!sameId(studentId, data.studentId)) throw new Error("Program bulunamadı.");
+      wasApproved = extractSelect(page.properties, "Status") === "Approved";
       // Öğrencinin işaretlediği tamamlananlar korunur.
       const existing = parseItems(extractRichText(page.properties, "Items"));
       const doneIds = new Set(existing.filter((i) => i.done).map((i) => i.id));
@@ -303,7 +305,17 @@ export const savePlan = createServerFn({ method: "POST" })
       source = "Coach";
     }
     const id = await writePlan({ planId: data.planId, studentId: data.studentId, weekStart: data.weekStart, track: data.track, items: data.items, status, source, approvedBy: user.email });
-    return { id };
+    let notified = 0;
+    if (data.approve && !wasApproved) {
+      // Yalnız ilk onayda; e-posta hatası onayı bozmaz.
+      try {
+        const { notifyStudentPlanApproved } = await import("@/lib/mail/notify.server");
+        notified = await notifyStudentPlanApproved(data.studentId, data.weekStart, data.items.length);
+      } catch (e) {
+        console.error("[plans] bildirim gönderilemedi:", e);
+      }
+    }
+    return { id, notified };
   });
 
 /** Koç: taslağı siler (Notion çöpü). Onaylı program silinmez. */
