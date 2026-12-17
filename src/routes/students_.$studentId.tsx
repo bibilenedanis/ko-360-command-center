@@ -17,6 +17,8 @@ import { ExamAnalysisPanel } from "@/components/exams/ExamAnalysisPanel";
 import { NewExamButton } from "@/components/exams/NewExamButton";
 import { PlanTab } from "@/components/plans/PlanTab";
 import { analyzeExams } from "@/lib/exams/analysis";
+import { GelisimAlani } from "@/components/portal/GelisimAlani";
+import { studiedTopics } from "@/lib/progress/progress";
 import { HistoryTab } from "@/components/student-360/HistoryTab";
 import {
   getStudentProfileData,
@@ -162,6 +164,15 @@ function StudentProfilePage() {
               <NewAssessmentButton studentId={student.id} />
             </Toolbar>
             <ExamAnalysisPanel exams={exams} analysis={examAnalysis} canDelete={() => true} canApprove />
+            <GelisimAlani
+              mode="coach"
+              exams={exams}
+              studied={studiedTopics(data.plans ?? [])}
+              plan={[...(data.plans ?? [])].filter((p) => p.status === "Approved").sort((a, b) => b.weekStart.localeCompare(a.weekStart))[0] ?? null}
+              logDates={(data.dailyLogs ?? []).map((l) => l.date)}
+              today={new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date())}
+              tasksDone={data.tasks.filter((t) => t.status === "Done" || t.status === "Completed").length}
+            />
             <AnalysisTab assessments={data.assessments.filter((a) => !examIds.has(a.id))} />
           </div>
         );

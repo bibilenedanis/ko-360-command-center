@@ -62,10 +62,10 @@ export function topicMap(kind: ExamKind, subject: string, exams: ExamRecord[], s
       const wrongDate = (marked[lastWrong].date ?? "").slice(0, 10);
       const wrongWeek = wrongDate ? mondayOf(wrongDate) : "";
       if (studiedWeeks.some((w) => w >= wrongWeek))
-        return { topic, state: "calisildi" as const, why: "Denemede eksik çıktı, ardından programda çalıştın." };
+        return { topic, state: "calisildi" as const, why: "Denemede eksik çıktı, ardından programda çalışıldı." };
       return { topic, state: "eksik" as const, why: "Son denemelerde yanlış yapılan konu olarak işaretlendi." };
     }
-    if (studiedWeeks.length) return { topic, state: "calisildi" as const, why: "Programda çalıştın; denemede henüz eksik çıkmadı." };
+    if (studiedWeeks.length) return { topic, state: "calisildi" as const, why: "Programda çalışıldı; denemede henüz eksik çıkmadı." };
     return { topic, state: "olculmedi" as const, why: "Bu konuda henüz kayıt yok." };
   });
 }
