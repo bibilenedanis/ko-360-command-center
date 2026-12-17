@@ -20,14 +20,17 @@ const TXT: Record<TopicState, string> = {
 };
 
 /** Öğrenci paneli: konu haritası, günlük serisi ve rozetler. Yalnız öğrenci görür; gizlenebilir. */
-export function GelisimAlani({ exams, studied, plan, logDates, today, tasksDone }: {
+export function GelisimAlani({ exams, studied, plan, logDates, today, tasksDone, mode = "student" }: {
   exams: ExamRecord[];
   studied: StudiedTopic[];
   plan: StudyPlan | null;
   logDates: string[];
   today: string;
   tasksDone: number;
+  /** coach: Öğrenci 360'ta koç görünümü (gizleme yok, üçüncü şahıs). */
+  mode?: "student" | "coach";
 }) {
+  const coach = mode === "coach";
   const [hidden, setHidden] = useState(false);
   useEffect(() => { setHidden(localStorage.getItem(HIDE_KEY) === "1"); }, []);
   const toggle = (v: boolean) => { setHidden(v); localStorage.setItem(HIDE_KEY, v ? "1" : "0"); };
@@ -48,7 +51,7 @@ export function GelisimAlani({ exams, studied, plan, logDates, today, tasksDone 
   const list = badges({ logDates, today, exams, plan, tasksDone, toparlandi });
   const earned = list.filter((b) => b.earned).length;
 
-  if (hidden) {
+  if (hidden && !coach) {
     return (
       <button type="button" onClick={() => toggle(false)} className="w-full border border-dashed border-outline-variant px-4 py-2 text-left text-[11px] font-mono uppercase tracking-wider text-on-surface-variant">
         Gelişim alanını göster
@@ -61,15 +64,15 @@ export function GelisimAlani({ exams, studied, plan, logDates, today, tasksDone 
   return (
     <section className="border border-outline-variant bg-surface-lowest">
       <div className="flex items-center justify-between border-b border-outline-variant px-4 py-3">
-        <h2 className="text-[11px] font-bold uppercase tracking-[0.08em] text-on-surface-variant">Gelişim alanım</h2>
-        <button type="button" onClick={() => toggle(true)} className="text-[11px] font-mono text-on-surface-variant hover:text-on-surface">Gizle</button>
+        <h2 className="text-[11px] font-bold uppercase tracking-[0.08em] text-on-surface-variant">{coach ? "Gelişim haritası" : "Gelişim alanım"}</h2>
+        {coach ? <span className="text-[11px] font-mono text-on-surface-variant">Öğrenci de görür</span> : <button type="button" onClick={() => toggle(true)} className="text-[11px] font-mono text-on-surface-variant hover:text-on-surface">Gizle</button>}
       </div>
 
       <div className="space-y-4 px-4 py-3">
         {/* Seri */}
         <div className="flex items-baseline justify-between gap-3">
           <p className="text-sm text-on-surface">
-            {s.current > 0 ? <><span className="text-2xl font-semibold tabular-nums">{s.current}</span> gün üst üste günlük girdin</> : "Bugün günlüğünü girerek serini başlat."}
+            {s.current > 0 ? <><span className="text-2xl font-semibold tabular-nums">{s.current}</span> gün üst üste günlük {coach ? "girdi" : "girdin"}</> : coach ? "Şu an aktif günlük serisi yok." : "Bugün günlüğünü girerek serini başlat."}
           </p>
           {s.best > 0 && <span className="shrink-0 text-[11px] font-mono text-on-surface-variant">En uzun: {s.best} gün</span>}
         </div>
@@ -91,7 +94,7 @@ export function GelisimAlani({ exams, studied, plan, logDates, today, tasksDone 
         <div>
           <p className="mb-2 text-[11px] font-mono uppercase tracking-wider text-on-surface-variant">Konu haritası</p>
           {!group ? (
-            <p className="text-sm text-on-surface-variant">İlk denemeni girip koçun konuları onaylayınca haritan dolmaya başlar.</p>
+            <p className="text-sm text-on-surface-variant">{coach ? "Deneme girilip konular onaylanınca harita dolmaya başlar." : "İlk denemeni girip koçun konuları onaylayınca haritan dolmaya başlar."}</p>
           ) : (
             <>
               {groups.length > 1 && (
@@ -126,7 +129,7 @@ export function GelisimAlani({ exams, studied, plan, logDates, today, tasksDone 
                   </li>
                 ))}
               </ol>
-              <p className="mt-3 text-[11px] text-on-surface-variant">Konular müfredat sırasıyla dizilir. Durumlar koçunun onayladığı deneme konularından ve programda tamamladıklarından hesaplanır; puan veya yüzde tahmin edilmez.</p>
+              <p className="mt-3 text-[11px] text-on-surface-variant">Konular müfredat sırasıyla dizilir. Durumlar {coach ? "onaylı" : "koçunun onayladığı"} deneme konularından ve programda tamamlananlardan hesaplanır; puan veya yüzde tahmin edilmez.</p>
             </>
           )}
         </div>
