@@ -77,17 +77,29 @@ export function transformStudentToAttention(page: RawNotionPage): AttentionItem 
   };
 }
 
-export function buildDailyBrief(aiPages: RawNotionPage[], studentPages: RawNotionPage[], taskPages: RawNotionPage[]): DailyBrief {
+/** Kontrol Merkezi günlük özeti: yalnız kayıtlardan sayılır, Türkçe yazılır. */
+export function buildDailyBrief(aiPages: RawNotionPage[], studentPages: RawNotionPage[], taskPages: RawNotionPage[], now = new Date()): DailyBrief {
   const pending=aiPages.filter(p=>extractCheckbox(p.properties,"Pending Flag")).length;
   const highRisk=aiPages.filter(p=>extractCheckbox(p.properties,"High Risk Flag")).length;
-  const criticalStudents=studentPages.filter(p=>extractFormulaString(p.properties,"Attention Status") === "Critical").length;
-  const dueToday=taskPages.filter(p=>extractCheckbox(p.properties,"Due Today")).length;
+  const active=studentPages.filter(p=>{ const st=extractSelect(p.properties,"Status"); return !st || st==="Active"; });
+  const names=(st: string)=>active.filter(p=>extractFormulaString(p.properties,"Attention Status")===st).map(p=>extractTitle(p.properties,"Student")).filter(Boolean);
+  const critical=names("Critical");
+  const attention=names("Attention");
+  const open=taskPages.filter(p=>extractCheckbox(p.properties,"Open"));
+  const overdue=open.filter(p=>extractCheckbox(p.properties,"Is Overdue")).length;
+  const dueToday=open.filter(p=>extractCheckbox(p.properties,"Due Today")).length;
+  const list=(xs: string[])=>xs.length<=3 ? xs.join(", ") : `${xs.slice(0,3).join(", ")} ve ${xs.length-3} öğrenci daha`;
   const signals=[] as string[];
-  if (criticalStudents) signals.push(`${criticalStudents} critical student${criticalStudents===1?"":"s"}`);
-  if (dueToday) signals.push(`${dueToday} task${dueToday===1?"":"s"} due today`);
-  if (pending) signals.push(`${pending} AI recommendation${pending===1?"":"s"} awaiting review`);
-  if (highRisk) signals.push(`${highRisk} high-risk AI signal${highRisk===1?"":"s"}`);
-  return { greeting: "Good morning, Coach.", body: signals.length ? `Today: ${signals.join(" • ")}.` : "No active attention signals are currently recorded in Koç360." };
+  if (critical.length) signals.push(`kritik: ${list(critical)}`);
+  if (attention.length) signals.push(`dikkat: ${list(attention)}`);
+  if (overdue) signals.push(`${overdue} gecikmiş görev`);
+  if (dueToday) signals.push(`${dueToday} görevin son günü bugün`);
+  if (pending) signals.push(`${pending} AI önerisi onay bekliyor`);
+  if (highRisk) signals.push(`${highRisk} yüksek riskli AI sinyali`);
+  const hour=Number(new Intl.DateTimeFormat("en-GB",{hour:"2-digit",hour12:false,timeZone:"Europe/Istanbul"}).format(now));
+  const greeting=hour<12?"Günaydın, Koç.":hour<18?"İyi günler, Koç.":"İyi akşamlar, Koç.";
+  const body=signals.length ? `Bugün: ${signals.join(" • ")}.` : "Bugün dikkat gerektiren bir durum yok.";
+  return { greeting, body };
 }
 
 export interface NotionSchemaProperty { name: string; type: string }

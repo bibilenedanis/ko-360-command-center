@@ -30,6 +30,7 @@ function YeniOgrenciPage() {
   const [formData, setFormData] = useState({
     name: "",
     studentId: "",
+    studentEmail: "",
     educationLevel: "",
     examTrack: "",
     grade: "",
@@ -61,6 +62,7 @@ function YeniOgrenciPage() {
       const payload = {
         name: formData.name,
         studentId: formData.studentId || undefined,
+        email: formData.studentEmail || undefined,
         educationLevel: formData.educationLevel || undefined,
         examTrack: formData.examTrack || undefined,
         grade: formData.grade || undefined,
@@ -171,6 +173,22 @@ function YeniOgrenciPage() {
                   placeholder="Örn: Ahmet Yılmaz"
                   autoFocus
                 />
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="studentEmail" className="block text-sm font-medium text-foreground">
+                  Öğrenci e-postası
+                </label>
+                <input
+                  type="email"
+                  id="studentEmail"
+                  name="studentEmail"
+                  value={formData.studentEmail}
+                  onChange={handleChange}
+                  className="w-full rounded-lg border border-outline-variant bg-surface-lowest px-4 py-2.5 text-sm text-foreground placeholder:text-secondary focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-colors"
+                  placeholder="ogrenci@ornek.com"
+                />
+                <p className="text-[11px] text-on-surface-variant">Öğrenci paneli daveti bu adrese gider.</p>
               </div>
 
               <div className="space-y-1.5">

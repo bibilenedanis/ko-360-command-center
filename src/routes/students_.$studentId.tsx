@@ -122,7 +122,7 @@ function StudentProfilePage() {
             />
             <div className="grid gap-6 lg:grid-cols-2">
               <DailyLogsPanel items={data.dailyLogs ?? []} />
-              <PortalAccessPanel studentId={student.id} />
+              <PortalAccessPanel studentId={student.id} studentName={student.name} />
             </div>
           </div>
         );

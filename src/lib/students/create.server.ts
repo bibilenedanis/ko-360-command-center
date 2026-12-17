@@ -108,6 +108,7 @@ export const getStudentFormOptions = createServerFn({ method: "GET" }).handler(a
 type CreateStudentInput = {
   name: string;
   studentId?: string;
+  email?: string;
   educationLevel?: string;
   examTrack?: string;
   grade?: string;
@@ -127,6 +128,8 @@ export const createStudent = createServerFn({ method: "POST" })
     if (name.length < 2) throw new Error("Ad soyad en az 2 karakter olmalıdır.");
 
     const studentId = typeof d.studentId === "string" ? d.studentId.trim() : undefined;
+    const email = typeof d.email === "string" && d.email.trim() ? d.email.trim().toLowerCase() : undefined;
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Öğrenci e-postası geçersiz.");
     const educationLevel = typeof d.educationLevel === "string" ? d.educationLevel.trim() : undefined;
     const examTrack = typeof d.examTrack === "string" ? d.examTrack.trim() : undefined;
     const grade = typeof d.grade === "string" ? d.grade.trim() : undefined;
@@ -153,6 +156,7 @@ export const createStudent = createServerFn({ method: "POST" })
     return {
       name,
       studentId,
+      email,
       educationLevel,
       examTrack,
       grade,
@@ -215,6 +219,7 @@ export const createStudent = createServerFn({ method: "POST" })
 
     addProp("Student", data.name);
     if (data.studentId) addProp("Student ID", data.studentId);
+    if (data.email) addProp("Email", data.email);
     if (data.educationLevel) addProp("Education Level", data.educationLevel);
     if (data.examTrack) addProp("Exam Track", data.examTrack);
     if (data.grade) addProp("Grade", data.grade);

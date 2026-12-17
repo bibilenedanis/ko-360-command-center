@@ -75,3 +75,19 @@ describe("analiz", () => {
     expect(examSummaryText(analyzeExams([]))).toBeNull();
   });
 });
+
+import { buildDailyBrief } from "@/lib/notion/transformers";
+describe("günlük özet", () => {
+  const st = (name: string, att: string) => ({ id: name, properties: { Student: { title: [{ plain_text: name }] }, Status: { select: { name: "Active" } }, "Attention Status": { formula: { string: att } } } }) as any;
+  const task = (overdue: boolean) => ({ id: "t", properties: { Open: { formula: { boolean: true } }, "Is Overdue": { formula: { boolean: overdue } }, "Due Today": { formula: { boolean: false } } } }) as any;
+  it("dikkat öğrencisini ve gecikmiş görevi Türkçe yazar", () => {
+    const b = buildDailyBrief([], [st("Şermin Yaşar", "Attention"), st("Tomris", "On Track")], [task(true), task(true)], new Date("2026-12-17T07:00:00Z"));
+    expect(b.greeting).toBe("Günaydın, Koç.");
+    expect(b.body).toBe("Bugün: dikkat: Şermin Yaşar • 2 gecikmiş görev.");
+  });
+  it("sinyal yoksa İngilizce yazmaz", () => {
+    const b = buildDailyBrief([], [], [], new Date("2026-12-17T12:00:00Z"));
+    expect(b.body).toBe("Bugün dikkat gerektiren bir durum yok.");
+    expect(b.greeting).toBe("İyi günler, Koç.");
+  });
+});
