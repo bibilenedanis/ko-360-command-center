@@ -49,7 +49,7 @@ export function validateRows(kind: ExamKind, input: unknown): ExamRow[] {
   for (const raw of input) {
     const r = (raw ?? {}) as Record<string, unknown>;
     const s = typeof r.s === "string" ? r.s : "";
-    const def = subjectDef(kind, s);
+    const def = subjectDef(kind, s, "all");
     if (!def) throw new Error(`Bilinmeyen ders: ${s || "(boş)"}`);
     if (seen.has(s)) throw new Error(`${s} iki kez girilmiş.`);
     const toInt = (v: unknown) => (v === "" || v === null || v === undefined ? NaN : Number(v));

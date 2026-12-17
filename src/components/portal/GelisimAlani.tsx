@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ExamRecord } from "@/lib/exams/analysis";
+import type { Curriculum } from "@/lib/exams/catalog";
 import type { StudyPlan } from "@/lib/plans/plan";
 import { TOPIC_STATE_LABEL, badges, mapSubjects, streaks, topicMap, type StudiedTopic, type TopicState } from "@/lib/progress/progress";
 import { cn } from "@/lib/utils";
@@ -20,7 +21,9 @@ const TXT: Record<TopicState, string> = {
 };
 
 /** Öğrenci paneli: konu haritası, günlük serisi ve rozetler. Yalnız öğrenci görür; gizlenebilir. */
-export function GelisimAlani({ exams, studied, plan, logDates, today, tasksDone, mode = "student" }: {
+export function GelisimAlani({ exams, studied, plan, logDates, today, tasksDone, mode = "student", curriculum = "2018" }: {
+  /** Konu listesinin programı (öğrencinin sınıfından). */
+  curriculum?: Curriculum;
   exams: ExamRecord[];
   studied: StudiedTopic[];
   plan: StudyPlan | null;
@@ -42,11 +45,11 @@ export function GelisimAlani({ exams, studied, plan, logDates, today, tasksDone,
   const activeSubject = group && (subject && group.subjects.includes(subject) ? subject : group.subjects[0]);
 
   const allNodes = useMemo(
-    () => groups.flatMap((g) => g.subjects.flatMap((s) => topicMap(g.kind, s, exams, studied))),
-    [groups, exams, studied],
+    () => groups.flatMap((g) => g.subjects.flatMap((s) => topicMap(g.kind, s, exams, studied, curriculum))),
+    [groups, exams, studied, curriculum],
   );
   const toparlandi = allNodes.filter((n) => n.state === "toparlandi").length;
-  const nodes = useMemo(() => (group && activeSubject ? topicMap(group.kind, activeSubject, exams, studied) : []), [group, activeSubject, exams, studied]);
+  const nodes = useMemo(() => (group && activeSubject ? topicMap(group.kind, activeSubject, exams, studied, curriculum) : []), [group, activeSubject, exams, studied, curriculum]);
   const s = streaks(logDates, today);
   const list = badges({ logDates, today, exams, plan, tasksDone, toparlandi });
   const earned = list.filter((b) => b.earned).length;

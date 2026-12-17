@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { createFileRoute, useRouteContext, useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell/AppShell";
-import { EXAM_CATALOG, EXAM_KINDS, type ExamKind } from "@/lib/exams/catalog";
+import { CURRICULUM_LABEL, EXAM_CATALOG, EXAM_KINDS, subjectDef, type ExamKind } from "@/lib/exams/catalog";
 import { deleteExamTemplate, listExamTemplates, saveExamTemplate, type ExamTemplate, type TemplateMap } from "@/lib/exams/templates.server";
 import { readTopicTable } from "@/lib/exams/vision.server";
 import { filesToImages } from "@/lib/ui/images";
@@ -98,7 +98,16 @@ function Editor({ initial, onDone }: { initial: ExamTemplate | null; onDone: () 
                       <span className="w-7 shrink-0 text-right font-mono text-on-surface-variant">{i + 1}</span>
                       <select value={t ?? ""} onChange={(e) => setQ(s.name, i, e.target.value || null)} className={cn(input, "py-1 text-[12px]")} aria-label={`${s.name} ${i + 1}. soru konusu`}>
                         <option value="">—</option>
-                        {s.topics.map((x) => <option key={x} value={x}>{x}</option>)}
+                        {(() => {
+                          const m = subjectDef(kind, s.name, "maarif")?.topics ?? [];
+                          if (m === s.topics) return s.topics.map((x) => <option key={x} value={x}>{x}</option>);
+                          return (
+                            <>
+                              <optgroup label={CURRICULUM_LABEL["2018"]}>{s.topics.map((x) => <option key={x} value={x}>{x}</option>)}</optgroup>
+                              <optgroup label={CURRICULUM_LABEL.maarif}>{m.filter((x) => !s.topics.includes(x)).map((x) => <option key={"m-" + x} value={x}>{x}</option>)}</optgroup>
+                            </>
+                          );
+                        })()}
                       </select>
                     </label>
                   ))}

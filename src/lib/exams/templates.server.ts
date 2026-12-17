@@ -3,7 +3,7 @@ import { getCurrentUser } from "@/lib/auth/session.server";
 import { createNotionClient } from "@/lib/notion/client.server";
 import { fetchDatabasePages, invalidateNotionCache, resolveDataSourceId } from "@/lib/notion/queries.server";
 import { extractRichText, extractSelect, extractTitle } from "@/lib/notion/transformers";
-import { EXAM_CATALOG, isExamKind, type ExamKind } from "./catalog";
+import { EXAM_CATALOG, catalog, isExamKind, type ExamKind } from "./catalog";
 
 /**
  * Deneme şablonu: bir yayının denemesinde her sorunun konusu. Bir kez girilir, tüm koçlar ve öğrenciler kullanır.
@@ -29,7 +29,7 @@ const sameId = (a: string, b: string) => a.replace(/-/g, "") === b.replace(/-/g,
 export function cleanMap(kind: ExamKind, input: unknown): TemplateMap {
   const src = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
   const out: TemplateMap = {};
-  for (const def of EXAM_CATALOG[kind]) {
+  for (const def of catalog(kind, "all")) {
     const arr = Array.isArray(src[def.name]) ? (src[def.name] as unknown[]) : [];
     out[def.name] = Array.from({ length: def.questions }, (_, i) => {
       const v = arr[i];

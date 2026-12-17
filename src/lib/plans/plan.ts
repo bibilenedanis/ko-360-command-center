@@ -1,4 +1,4 @@
-import { EXAM_CATALOG } from "@/lib/exams/catalog";
+import { catalog, curriculumForGrade, type CurriculumOrAll } from "@/lib/exams/catalog";
 import type { ExamAnalysis } from "@/lib/exams/analysis";
 
 /** Haftalık çalışma programı. Gün 0 = Pazartesi … 6 = Pazar. */
@@ -35,11 +35,11 @@ export interface StudyPlan {
 }
 
 /** Ders → konu listesi (YKS'de TYT ve AYT konuları birleşir). */
-export function subjectTopics(track: Track): Record<string, string[]> {
+export function subjectTopics(track: Track, cur: CurriculumOrAll = "2018"): Record<string, string[]> {
   const kinds = track === "LGS" ? (["LGS"] as const) : (["TYT", "AYT"] as const);
   const out: Record<string, string[]> = {};
   for (const k of kinds) {
-    for (const s of EXAM_CATALOG[k]) out[s.name] = [...new Set([...(out[s.name] ?? []), ...s.topics])];
+    for (const s of catalog(k, cur)) out[s.name] = [...new Set([...(out[s.name] ?? []), ...s.topics])];
   }
   return out;
 }
@@ -102,7 +102,8 @@ const MAX_ITEMS = 60;
 /** Giriş/AI çıktısını temizler. strictTopics: konu listede değilse konu alanı düşer. */
 export function sanitizeItems(track: Track, input: unknown, keepDone = true): PlanItem[] {
   if (!Array.isArray(input)) return [];
-  const topics = subjectTopics(track);
+  // Kayıtlı programlar iki listeden birine göre yazılmış olabilir; ikisi de geçerli.
+  const topics = subjectTopics(track, "all");
   const out: PlanItem[] = [];
   for (const raw of input.slice(0, MAX_ITEMS)) {
     const r = (raw ?? {}) as Record<string, unknown>;
@@ -166,7 +167,7 @@ function round5(n: number) {
  * sonra başarı oranı düşük dersler, ardından diğer dersler sırayla.
  */
 export function ruleDraft(ctx: PlanContext): { items: PlanItem[]; rationale: string } {
-  const topics = subjectTopics(ctx.track);
+  const topics = subjectTopics(ctx.track, curriculumForGrade(ctx.grade));
   const kinds = ctx.track === "LGS" ? ["LGS"] : ["TYT", "AYT"];
   const gaps = ctx.analysis.topicGaps.filter((g) => kinds.includes(g.kind) && topics[g.subject]?.includes(g.topic));
   const weak = ctx.analysis.kinds.filter((k) => kinds.includes(k.kind)).flatMap((k) => k.subjects).filter((s) => topics[s.subject]);

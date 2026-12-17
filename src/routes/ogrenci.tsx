@@ -1,3 +1,4 @@
+import { curriculumForGrade } from "@/lib/exams/catalog";
 import { useMemo, useState } from "react";
 import { ExamForm } from "@/components/exams/ExamForm";
 import { StudentPlanCard } from "@/components/plans/StudentPlanCard";
@@ -52,7 +53,7 @@ function OgrenciPage() {
 
       <DailyLogForm today={d.today} />
 
-      <GelisimAlani exams={d.exams} studied={d.studied} plan={d.plan} logDates={d.logs.map((l) => l.date)} today={d.today} tasksDone={d.tasks.filter((t) => t.done).length} />
+      <GelisimAlani curriculum={curriculumForGrade(d.student.grade)} exams={d.exams} studied={d.studied} plan={d.plan} logDates={d.logs.map((l) => l.date)} today={d.today} tasksDone={d.tasks.filter((t) => t.done).length} />
 
       <Card title="Görevlerim">
         {open.length ? (
@@ -116,13 +117,13 @@ function OgrenciPage() {
         right={<button type="button" onClick={() => setExamOpen((v) => !v)} className="text-[11px] font-mono text-primary">{examOpen ? "Kapat" : "Aç"}</button>}
       >
         {examOpen ? (
-          <ExamForm today={d.today} onSaved={() => setExamOpen(false)} />
+          <ExamForm curriculum={curriculumForGrade(d.student.grade)} today={d.today} onSaved={() => setExamOpen(false)} />
         ) : (
           <p className="text-sm text-on-surface-variant">Deneme sonucunu ders ders doğru ve yanlış olarak gir; netin otomatik hesaplanır.</p>
         )}
       </Card>
 
-      <ExamAnalysisPanel exams={d.exams} analysis={examAnalysis} canDelete={(e) => e.enteredBy === "Student"} />
+      <ExamAnalysisPanel curriculum={curriculumForGrade(d.student.grade)} exams={d.exams} analysis={examAnalysis} canDelete={(e) => e.enteredBy === "Student"} />
 
       <Card title="Günlük geçmişim">
         {d.logs.length ? (

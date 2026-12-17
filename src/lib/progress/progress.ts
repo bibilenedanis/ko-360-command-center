@@ -3,7 +3,7 @@
  * Kural: yalnız gerçek kayıtlardan hesaplanır; yüzde veya puan uydurulmaz.
  * Konu sırası kataloğdaki (MEB yıllık plan / ÖSYM kılavuzu) sıradır; dallanma uydurulmaz.
  */
-import { EXAM_CATALOG, type ExamKind } from "@/lib/exams/catalog";
+import { EXAM_CATALOG, catalog, type Curriculum, type ExamKind } from "@/lib/exams/catalog";
 import { byDate, type ExamRecord } from "@/lib/exams/analysis";
 import { completion, mondayOf, type StudyPlan } from "@/lib/plans/plan";
 
@@ -42,8 +42,8 @@ export interface TopicNode {
 /** İki işaretli denemede üst üste yanlış işaretlenmezse "toparlandı" sayılır. */
 const CLEAN_AFTER = 2;
 
-export function topicMap(kind: ExamKind, subject: string, exams: ExamRecord[], studied: StudiedTopic[]): TopicNode[] {
-  const def = EXAM_CATALOG[kind].find((s) => s.name === subject);
+export function topicMap(kind: ExamKind, subject: string, exams: ExamRecord[], studied: StudiedTopic[], cur: Curriculum = "2018"): TopicNode[] {
+  const def = catalog(kind, cur).find((s) => s.name === subject);
   if (!def) return [];
   // Yalnız bu derste koçun konu onayladığı denemeler "ölçüm" sayılır.
   const marked = exams
