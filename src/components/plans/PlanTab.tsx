@@ -163,7 +163,10 @@ export function PlanTab({ studentId, plans, grade, examKinds }: { studentId: str
           </button>
           {plan.status === "Draft" && (
             <>
-              <button type="button" disabled={!!busy || !items.length} onClick={() => run("onay", () => savePlan({ data: { studentId, weekStart: week, track, items, planId: plan.id, approve: true } }), "Program onaylandı; öğrenci görebilir.")} className={btnPrimary}>
+              <button type="button" disabled={!!busy || !items.length} onClick={() => run("onay", async () => {
+                const r = await savePlan({ data: { studentId, weekStart: week, track, items, planId: plan.id, approve: true } });
+                if (!r.notified) toast.message("Öğrencinin portal hesabı yok ya da e-posta gönderilemedi; program panelde görünür.");
+              }, "Program onaylandı; öğrenci görebilir.")} className={btnPrimary}>
                 {busy === "onay" ? "Onaylanıyor…" : "Onayla ve öğrenciye aç"}
               </button>
               <button type="button" disabled={!!busy} onClick={() => { if (!dirty || confirm("Kaydedilmemiş değişiklikler kaybolacak. AI yeniden taslak hazırlasın mı?")) generate(); }} className={btn}>

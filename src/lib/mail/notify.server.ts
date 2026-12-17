@@ -75,3 +75,33 @@ export async function sendDailyCoachDigest(): Promise<{ coaches: number; session
   }
   return { coaches: byCoach.size - skipped, sessions: total, skipped };
 }
+
+/** Koç programı onaylayınca öğrencinin portal hesabına e-posta. Gönderilen e-posta sayısını döner. */
+export async function notifyStudentPlanApproved(studentId: string, weekStart: string, itemCount: number): Promise<number> {
+  if (!mailConfigured()) return 0;
+  const { clerkClient } = await import("@clerk/tanstack-react-start/server");
+  const same = (a: string, b: string) => a.replace(/-/g, "") === b.replace(/-/g, "");
+  const res: any = await clerkClient().users.getUserList({ limit: 200 });
+  const users = ((res.data ?? res) as any[]).filter((u) => {
+    const m = u.publicMetadata ?? {};
+    const ids: string[] = Array.isArray(m.studentIds) ? m.studentIds : typeof m.studentId === "string" ? [m.studentId] : [];
+    return m.role === "student" && ids.some((id) => same(id, studentId));
+  });
+  const [y, mo, d] = weekStart.split("-");
+  const week = `${d}.${mo}.${y}`;
+  const link = appOrigin() + "/ogrenci";
+  let sent = 0;
+  for (const u of users) {
+    const to = u.primaryEmailAddress?.emailAddress;
+    if (!to) continue;
+    const name = u.firstName || "";
+    const ok = await sendMail(
+      to,
+      `Haftalık programın hazır (${week} haftası)`,
+      `Merhaba ${name},\n\nKoçun ${week} haftası için çalışma programını onayladı (${itemCount} madde). Yaptıklarını işaretlemeyi unutma:\n${link}\n\nKoç360`,
+      layout("Haftalık programın hazır", `<p>Merhaba ${esc(name)},</p><p>Koçun <b>${esc(week)}</b> haftası için çalışma programını onayladı (${itemCount} madde). Yaptıklarını gün gün işaretlemeyi unutma.</p><p><a href="${link}" style="display:inline-block;background:#1f3a5f;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">Programımı aç</a></p>`),
+    );
+    if (ok) sent++;
+  }
+  return sent;
+}
