@@ -18,6 +18,7 @@ export interface ExamRecord {
   net: number;
   totalQuestions: number;
   enteredBy: string | null;
+  createdAt?: string | null;
 }
 
 const MAX_TOPICS_PER_ROW = 15;
@@ -77,11 +78,11 @@ export function parseRows(kind: ExamKind, text: string | null | undefined): Exam
   }
 }
 
-export function buildRecord(p: { id: string; title: string; date: string | null; kind: unknown; results: string | null; enteredBy: string | null }): ExamRecord | null {
+export function buildRecord(p: { id: string; title: string; date: string | null; kind: unknown; results: string | null; enteredBy: string | null; createdAt?: string | null }): ExamRecord | null {
   if (!isExamKind(p.kind)) return null;
   const rows = parseRows(p.kind, p.results);
   if (!rows) return null;
-  return { id: p.id, title: p.title, date: p.date, kind: p.kind, rows, enteredBy: p.enteredBy, ...totals(p.kind, rows) };
+  return { id: p.id, title: p.title, date: p.date, kind: p.kind, rows, enteredBy: p.enteredBy, createdAt: p.createdAt ?? null, ...totals(p.kind, rows) };
 }
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -123,7 +124,8 @@ export interface ExamAnalysis {
   examCount: number;
 }
 
-const byDate = (a: ExamRecord, b: ExamRecord) => (a.date ?? "").localeCompare(b.date ?? "");
+/** Tarihe göre; aynı gün girilen denemelerde giriş sırasına göre. */
+export const byDate = (a: ExamRecord, b: ExamRecord) => (a.date ?? "").localeCompare(b.date ?? "") || (a.createdAt ?? "").localeCompare(b.createdAt ?? "");
 
 /**
  * Yalnız girilen verilerden hesap yapar; tahmin yok.

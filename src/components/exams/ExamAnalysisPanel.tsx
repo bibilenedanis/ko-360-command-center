@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
-import type { ExamAnalysis, ExamRecord, KindAnalysis } from "@/lib/exams/analysis";
+import { byDate, type ExamAnalysis, type ExamRecord, type KindAnalysis } from "@/lib/exams/analysis";
 import { deleteExam } from "@/lib/exams/exams.server";
 import { calcNet } from "@/lib/exams/catalog";
 import { formatShortDateTR } from "@/lib/ui/labels";
@@ -31,7 +31,7 @@ function Delta({ v }: { v: number | null }) {
 function NetChart({ k }: { k: KindAnalysis }) {
   const pts = k.series;
   if (pts.length < 2) return <p className="text-xs text-on-surface-variant">Grafik için en az 2 {k.kind} denemesi gerekli.</p>;
-  const W = 600, H = 160, P = 28;
+  const W = 420, H = 160, P = 24;
   const max = Math.max(...pts.map((p) => p.totalQuestions), ...pts.map((p) => p.net));
   const min = Math.min(0, ...pts.map((p) => p.net));
   const x = (i: number) => P + (i * (W - 2 * P)) / (pts.length - 1);
@@ -191,7 +191,7 @@ export function ExamAnalysisPanel({ exams, analysis, canDelete }: { exams: ExamR
       </Section>
     );
   }
-  const sorted = [...exams].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+  const sorted = [...exams].sort((a, b) => byDate(b, a));
   return (
     <div className="space-y-4">
       {analysis.kinds.map((k) => <KindBlock key={k.kind} k={k} />)}

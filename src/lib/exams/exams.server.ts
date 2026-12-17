@@ -19,6 +19,7 @@ export function pageToExam(p: RawNotionPage): ExamRecord | null {
     kind: extractSelect(props, "Exam Kind"),
     results: extractRichText(props, "Results"),
     enteredBy: extractSelect(props, "Entered By"),
+    createdAt: p.createdTime ?? null,
   });
 }
 
