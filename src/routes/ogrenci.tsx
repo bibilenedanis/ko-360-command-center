@@ -192,7 +192,7 @@ function DailyLogForm({ today }: { today: string }) {
   return (
     <Card title="Bugün ne çalıştın?">
       <form
-        className="grid grid-cols-2 gap-3"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-2"
         onSubmit={async (e) => {
           e.preventDefault();
           if (busy || !firstClick("gunluk")) return;
@@ -209,18 +209,18 @@ function DailyLogForm({ today }: { today: string }) {
           }
         }}
       >
-        <label className="text-xs text-on-surface-variant">Tarih<input type="date" max={today} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} className={input} required /></label>
-        <label className="text-xs text-on-surface-variant">Nasıldı?
+        <label className="min-w-0 text-sm text-on-surface-variant">Tarih<input type="date" max={today} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} className={input} required /></label>
+        <label className="min-w-0 text-sm text-on-surface-variant">Nasıldı?
           <select value={f.mood} onChange={(e) => setF({ ...f, mood: e.target.value })} className={input}>
             <option value="">Seç</option>
             {Object.entries(MOOD_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
         </label>
-        <label className="text-xs text-on-surface-variant">Çalışma (dakika)<input type="number" inputMode="numeric" min={0} max={1440} value={f.minutes} onChange={(e) => setF({ ...f, minutes: e.target.value })} className={input} placeholder="90" /></label>
-        <label className="text-xs text-on-surface-variant">Çözülen soru<input type="number" inputMode="numeric" min={0} value={f.questions} onChange={(e) => setF({ ...f, questions: e.target.value })} className={input} placeholder="40" /></label>
-        <label className="col-span-2 text-xs text-on-surface-variant">Dersler<input value={f.subjects} onChange={(e) => setF({ ...f, subjects: e.target.value })} className={input} placeholder="Matematik, Türkçe paragraf" /></label>
-        <label className="col-span-2 text-xs text-on-surface-variant">Not<textarea value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} className={input} rows={2} placeholder="Zorlandığın konu, sorun..." /></label>
-        <button type="submit" disabled={busy} className="col-span-2 bg-primary px-3 py-2.5 text-[12px] font-mono font-semibold uppercase tracking-wider text-on-primary disabled:opacity-50">
+        <label className="min-w-0 text-sm text-on-surface-variant">Çalışma (dakika)<input type="number" inputMode="numeric" min={0} max={1440} value={f.minutes} onChange={(e) => setF({ ...f, minutes: e.target.value })} className={input} placeholder="90" /></label>
+        <label className="min-w-0 text-sm text-on-surface-variant">Çözülen soru<input type="number" inputMode="numeric" min={0} value={f.questions} onChange={(e) => setF({ ...f, questions: e.target.value })} className={input} placeholder="40" /></label>
+        <label className="col-span-1 text-sm text-on-surface-variant sm:col-span-2">Dersler<input value={f.subjects} onChange={(e) => setF({ ...f, subjects: e.target.value })} className={input} placeholder="Matematik, Türkçe paragraf" /></label>
+        <label className="col-span-1 text-sm text-on-surface-variant sm:col-span-2">Not<textarea value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} className={input} rows={2} placeholder="Zorlandığın konu, sorun..." /></label>
+        <button type="submit" disabled={busy} className="col-span-1 bg-primary px-3 py-2.5 text-[12px] font-mono font-semibold uppercase tracking-wider text-on-primary disabled:opacity-50 sm:col-span-2">
           {busy ? "Kaydediliyor…" : "Günlüğü kaydet"}
         </button>
       </form>
