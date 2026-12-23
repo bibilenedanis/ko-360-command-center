@@ -289,7 +289,7 @@ export function ExamForm({ studentId, today, defaultKind = "LGS", curriculum = "
 
       {(mode !== "sablon" || template) && (
         <div className="border border-outline-variant">
-          <div className="grid grid-cols-[1fr_3.5rem_3.5rem_3.5rem_3.5rem] gap-2 border-b border-outline-variant bg-surface-low px-3 py-2 text-[10px] font-mono uppercase tracking-wider text-on-surface-variant">
+          <div className="grid grid-cols-[minmax(0,1fr)_3.5rem_3.5rem_3.5rem_3.5rem] gap-2 border-b border-outline-variant bg-surface-low px-3 py-2 text-[10px] font-mono uppercase tracking-wider text-on-surface-variant">
             <span>Ders</span><span className="text-center">Doğru</span><span className="text-center">Yanlış</span><span className="text-center">Soru</span><span className="text-right">Net</span>
           </div>
           <ul className="divide-y divide-[color:var(--outline-variant)]">
@@ -304,8 +304,8 @@ export function ExamForm({ studentId, today, defaultKind = "LGS", curriculum = "
                 : [];
               return (
                 <li key={s.name} className="px-3 py-2">
-                  <div className="grid grid-cols-[1fr_3.5rem_3.5rem_3.5rem_3.5rem] items-center gap-2">
-                    <span className="text-sm text-on-surface">{s.name}</span>
+                  <div className="grid grid-cols-[minmax(0,1fr)_3.5rem_3.5rem_3.5rem_3.5rem] items-center gap-2">
+                    <span className="min-w-0 break-words text-sm text-on-surface">{s.name}</span>
                     <input aria-label={`${s.name} doğru`} type="number" inputMode="numeric" min={0} max={100} value={r.d} readOnly={mode === "sablon"} onChange={(e) => set(s.name, { d: e.target.value })} className={cn(input, "text-center", over && "border-destructive", mode === "sablon" && "bg-surface-low")} />
                     <input aria-label={`${s.name} yanlış`} type="number" inputMode="numeric" min={0} max={100} value={r.y} readOnly={mode === "sablon"} onChange={(e) => set(s.name, { y: e.target.value })} className={cn(input, "text-center", over && "border-destructive", mode === "sablon" && "bg-surface-low")} />
                     <input aria-label={`${s.name} soru sayısı`} type="number" inputMode="numeric" min={1} max={100} value={r.q} readOnly={mode === "sablon"} onChange={(e) => set(s.name, { q: e.target.value })} className={cn(input, "text-center text-on-surface-variant")} />
